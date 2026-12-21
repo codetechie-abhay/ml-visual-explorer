@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CNN Visual Explorer — Abhay Nautiyal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --subcard: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-text: #ffffff;
+      --success: #22c55e;
+      --warning: #facc15;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --subcard: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 880px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .sub { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* Main Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .label { color: var(--muted); font-weight: 600; margin-right: 2px; }
+
+    button.ctrl {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      transition: 0.15s ease;
+    }
+    button.ctrl:hover { border-color: var(--primary); }
+    button.ctrl.active, button.ctrl.primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .col-title { font-size: 13px; font-weight: 600; text-align: center; }
+
+    canvas.main {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+    }
+    canvas.interactive { cursor: crosshair; }
+
+    .channels {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ch-item { display: flex; align-items: center; gap: 4px; }
+    canvas.mini {
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+    }
+
+    .kernel-box {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      gap: 5px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .k-cell {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-box {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+    .green { color: var(--success); font-weight: 600; }
+    .muted { color: var(--muted); }
+    .reason {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      min-height: 34px;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .pos { font-family: ui-monospace, monospace; color: var(--text); font-weight: 600; }
+
+    /* Notes styling */
+    .notes-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .notes-box strong { color: var(--text); }
+    .notes-box ul { margin: 6px 0 0 18px; padding: 0; color: var(--muted); }
+    .notes-box li { margin-bottom: 5px; }
+
+    .study-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .study-grid { grid-template-columns: 1fr; }
+    }
+    .study-card {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .study-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .study-card p { margin: 0 0 8px; color: var(--muted); }
+    .study-card ul { margin: 0 0 0 18px; padding: 0; color: var(--muted); }
+    .study-card li { margin-bottom: 4px; }
+    .study-card strong { color: var(--text); }
+    .code-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .pipeline {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+    }
+    .pipeline h3 { margin: 0 0 10px; font-size: 15px; }
+    .flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .flow-step {
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .flow-step b { display: block; color: var(--text); margin-bottom: 2px; }
+    .flow-step span { color: var(--muted); }
+    .arrow { color: var(--primary); font-weight: 700; font-size: 16px; }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer strong { color: var(--text); }
+    .vg-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1.2fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .vg-flow { grid-template-columns: 1fr; }
+      .vg-arrow { display: none; }
+    }
+    .vg-card {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .vg-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+    }
+    .warn { color: var(--warning); font-weight: 600; }
+    .err { color: #ef4444; font-weight: 600; }
+    input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+    .gauss-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 720px) {
+      .gauss-layout { grid-template-columns: 1fr; }
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>CNN &amp; Generative Visual Explorer</h1>
+        <p class="sub">RGB Filters, Blurring, Dim. Reduction, CNN Notes, VAE / GAN &amp; Gaussian</p>
+      </div>
+      <button id="themeBtn" class="ctrl">Light Mode</button>
+    </div>
+
+    <!-- Top Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="edgeTab">1. Edge &amp; Color Filters</button>
+      <button class="tab-btn" data-tab="blurTab">2. Blur &amp; Dimensionality Reduction</button>
+      <button class="tab-btn" data-tab="notesTab">3. Complete CNN Notes</button>
+      <button class="tab-btn" data-tab="vgTab">4. VAE &amp; GAN (Generative)</button>
+      <button class="tab-btn" data-tab="gaussTab">5. Gaussian Explained</button>
+    </div>
+
+    <!-- ==================== TAB 1: EDGE & COLOR FILTERS ==================== -->
+    <div id="edgeTab" class="panel active">
+      <div class="controls">
+        <div class="group">
+          <span class="label">Image:</span>
+          <button data-img="house" class="ctrl e-img-btn">House</button>
+          <button data-img="car" class="ctrl e-img-btn">Car</button>
+          <button data-img="stop" class="ctrl e-img-btn">Sign</button>
+        </div>
+        <div class="group">
+          <span class="label">Filter:</span>
+          <button data-flt="vert" class="ctrl e-flt-btn">Vertical Edge</button>
+          <button data-flt="horiz" class="ctrl e-flt-btn">Horizontal Edge</button>
+          <button data-flt="all" class="ctrl e-flt-btn">All Edges</button>
+          <button data-flt="red" class="ctrl e-flt-btn">Red Detector</button>
+        </div>
+        <button id="ePlayBtn" class="ctrl primary">Pause</button>
+      </div>
+
+      <div class="grid">
+        <div class="col">
+          <div class="col-title">1. RGB Image (16&times;16&times;3)</div>
+          <canvas id="eRgbCanvas" class="main interactive" width="192" height="192"></canvas>
+          <div class="channels">
+            <div class="ch-item"><canvas id="rChan" class="mini" width="32" height="32"></canvas><span>R</span></div>
+            <div class="ch-item"><canvas id="gChan" class="mini" width="32" height="32"></canvas><span>G</span></div>
+            <div class="ch-item"><canvas id="bChan" class="mini" width="32" height="32"></canvas><span>B</span></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="col-title">2. 3&times;3 Filter (Weights)</div>
+          <div id="eKernelGrid" class="kernel-box"></div>
+          <div class="stat-box">
+            <div class="muted">Output Score:</div>
+            <div id="eScoreBadge" class="mono">0 / 255</div>
+          </div>
+          <div id="eReason" class="reason"></div>
+        </div>
+
+        <div class="col">
+          <div class="col-title">3. Output Feature Map (14&times;14)</div>
+          <canvas id="eOutCanvas" class="main" width="192" height="192"></canvas>
+          <div class="reason">Bright = feature mila, Dark = flat area</div>
+        </div>
+      </div>
+
+      <div class="status">
+        <span id="eExplain"></span>
+        <span id="ePosLabel" class="pos">pos: (0, 0)</span>
+      </div>
+
+      <div class="notes-box">
+        <strong>Edge &amp; Color Filter Notes:</strong>
+        <ul>
+          <li><strong>RGB Image:</strong> Computer ko image 3 number grids (<span class="code-pill">R, G, B</span>) ke roop mein dikhti hai (0–255).</li>
+          <li><strong>Edge kya hai?</strong> Jahan color/brightness achanak badle (e.g., neela aasmaan vs laal chhat). Wahan <span class="code-pill">-1</span> aur <span class="code-pill">+1</span> cancel nahi hote aur bada score aata hai.</li>
+          <li><strong>Weight Sharing:</strong> Yahi 9 weights poori image par slide karte hain — chahe image 16&times;16 ho ya 1000&times;1000!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: BLUR & DIMENSIONALITY REDUCTION ==================== -->
+    <div id="blurTab" class="panel">
+      <div class="controls">
+        <div class="group">
+          <span class="label">Mode:</span>
+          <button data-mode="blur_s1" class="ctrl b-mode-btn">3&times;3 Box Blur (Stride 1)</button>
+          <button data-mode="gauss_s1" class="ctrl b-mode-btn">3&times;3 Gaussian</button>
+          <button data-mode="blur_s2" class="ctrl b-mode-btn">Blur + Stride 2</button>
+          <button data-mode="avg_pool" class="ctrl b-mode-btn">2&times;2 Avg Pool</button>
+          <button data-mode="max_pool" class="ctrl b-mode-btn">2&times;2 Max Pool</button>
+        </div>
+        <div class="group">
+          <button data-img="noisy" class="ctrl b-img-btn">Noisy House</button>
+          <button data-img="car" class="ctrl b-img-btn">Sharp Car</button>
+          <button id="bPlayBtn" class="ctrl primary">Pause</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="col">
+          <div class="col-title">1. Input Image (16&times;16)</div>
+          <canvas id="bInCanvas" class="main interactive" width="192" height="192"></canvas>
+          <div class="muted mono" style="font-size: 12px;">256 pixels</div>
+        </div>
+
+        <div class="col">
+          <div id="bOpTitle" class="col-title">2. 3&times;3 Box Blur</div>
+          <div id="bKernelGrid" class="kernel-box"></div>
+          <div class="stat-box">
+            <div class="muted">Size Reduction:</div>
+            <div id="bDimReadout" class="mono">16&times;16 &rarr; 14&times;14</div>
+            <div id="bPctReadout" class="green">-23% pixels</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div id="bOutTitle" class="col-title">3. Output (14&times;14)</div>
+          <canvas id="bOutCanvas" class="main" width="192" height="192"></canvas>
+          <div id="bOutPxCount" class="muted mono" style="font-size: 12px;">196 pixels</div>
+        </div>
+      </div>
+
+      <div class="status">
+        <span id="bExplain"></span>
+        <span id="bStepInfo" class="pos">in:(0,0) &rarr; out:(0,0)</span>
+      </div>
+
+      <div class="notes-box">
+        <strong>Blurring &amp; Dimensionality Reduction Notes:</strong>
+        <ul>
+          <li><strong>3&times;3 Blur Convolution:</strong> Sabhi weights positive hote hain (<span class="code-pill">1/9</span> ya Gaussian <span class="code-pill">1,2,4</span>) jo aas-paas ke pixels ka average lekar noise aur sharp edges smooth kar dete hain.</li>
+          <li><strong>No Padding (Valid Conv):</strong> Border par box fit nahi hota, isliye size thoda kam hota hai: <span class="code-pill">16&times;16 &rarr; 14&times;14</span> (Formula: <span class="code-pill">N - F + 1</span>).</li>
+          <li><strong>Stride = 2 (Asli Shrink):</strong> Filter 2-2 pixels jump kare toh blur ke saath size ekdum chhota ho jata hai: <span class="code-pill">16&times;16 &rarr; 7&times;7</span> (-81% pixels!).</li>
+          <li><strong>2&times;2 Pooling:</strong> 4 pixels ko 1 mein badalta hai (<span class="code-pill">16&times;16 &rarr; 8&times;8</span>). <em>Avg Pool</em> smooth karta hai, <em>Max Pool</em> sabse strong feature rakhta hai.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: COMPLETE CNN NOTES ==================== -->
+    <div id="notesTab" class="panel">
+      <div class="study-grid">
+        <div class="study-card">
+          <h3>1. Normal ANN Fail Kyun Hota Hai?</h3>
+          <p>Normal Neural Network (ANN) poori image ko 1D line mein flatten karke har pixel ko har neuron se jodta hai.</p>
+          <ul>
+            <li>Chhoti image <span class="code-pill">28&times;28</span> = 784 inputs &rarr; 100 neurons = <strong>78,400 weights</strong> (theek hai).</li>
+            <li>Real image (<span class="code-pill">1000&times;1000</span>) = 1 Million inputs &rarr; 100 neurons = <strong>100 Million weights</strong> sirf 1st layer mein!</li>
+            <li>Isse GPU slow hota hai, <strong>Overfitting</strong> hoti hai, aur 2D shape toot jata hai.</li>
+          </ul>
+        </div>
+
+        <div class="study-card">
+          <h3>2. CNN Ye Problem Kaise Solve Karta Hai?</h3>
+          <p>CNN 2 smart ideas par kaam karta hai:</p>
+          <ul>
+            <li><strong>Local Connectivity:</strong> Ek neuron poore 10 lakh pixels ke bajaye sirf ek chhota <span class="code-pill">3&times;3</span> patch dekhta hai.</li>
+            <li><strong>Weight Sharing:</strong> Wahi ek <span class="code-pill">3&times;3</span> filter poori image par slide hota hai.</li>
+            <li>100 filters lagane par bhi total weights sirf <span class="code-pill">3&times;3&times;100 = 900</span> (100 Million ke mukable!).</li>
+          </ul>
+        </div>
+
+        <div class="study-card">
+          <h3>3. Padding, Stride &amp; Pooling</h3>
+          <ul>
+            <li><strong>Padding (Same):</strong> Border par extra <span class="code-pill">0</span> lagana taaki output size same rahe (<span class="code-pill">16&times;16 &rarr; 16&times;16</span>).</li>
+            <li><strong>Stride = 2:</strong> Filter 1 ke bajaye 2 pixels jump karta hai &rarr; size half ke kareeb (<span class="code-pill">16&times;16 &rarr; 7&times;7</span>).</li>
+            <li><strong>Pooling (<span class="code-pill">2&times;2</span>):</strong> Dimensionality reduction ke liye size half karta hai (<span class="code-pill">16&times;16 &rarr; 8&times;8</span>) taaki aage computation fast ho.</li>
+          </ul>
+        </div>
+
+        <div class="study-card">
+          <h3>4. Famous CNN Architectures</h3>
+          <ul>
+            <li><strong>LeNet-5:</strong> Pehla famous CNN (handwritten digits ke liye).</li>
+            <li><strong>AlexNet:</strong> Real high-res images par Deep Learning revolution laayi.</li>
+            <li><strong>VGG-16:</strong> Simple <span class="code-pill">3&times;3</span> filters stack karke deep network.</li>
+            <li><strong>ResNet:</strong> Skip connections ke saath 50–152+ layers deep.</li>
+            <li><strong>YOLO / MobileNet:</strong> Fast &amp; lightweight &mdash; <strong>UGV &amp; Robotics</strong> mein real-time camera detection ke liye best!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pipeline">
+        <h3>5. Poora CNN Kaise Sochta Hai? (Step-by-Step Pipeline)</h3>
+        <div class="flow">
+          <div class="flow-step"><b>Input RGB</b><span>1000&times;1000&times;3<br>Raw Pixels</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>Conv Layer 1</b><span>Edges &amp; Colors<br>pakadta hai</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>Pooling / Stride</b><span>Size chhota karta hai<br>(Dim. Reduction)</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>Deeper Conv</b><span>Wheels, Doors, Eyes<br>jaise Shapes</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>Flatten + Dense</b><span>Chhota vector &rarr;<br>"Car / House / Sign"</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: VAE & GAN ==================== -->
+    <div id="vgTab" class="panel">
+      <div class="controls">
+        <div class="group">
+          <span class="label">Model:</span>
+          <button id="vgVaeBtn" class="ctrl active">1. VAE (Latent Space)</button>
+          <button id="vgGanBtn" class="ctrl">2. GAN (Chor vs Police)</button>
+        </div>
+        <div id="vgVaeCtrl" class="group">
+          <span class="label">Smile (z1):</span>
+          <input id="z1Slider" type="range" min="0" max="100" value="50" style="width:95px" />
+          <span class="label">Tone (z2):</span>
+          <input id="z2Slider" type="range" min="0" max="100" value="50" style="width:95px" />
+        </div>
+        <div id="vgGanCtrl" class="group" style="display:none">
+          <span class="label">Epoch:</span>
+          <input id="epochSlider" type="range" min="0" max="100" value="15" style="width:110px" />
+          <span id="epochText" class="mono" style="font-size:12px;width:44px">Ep 15</span>
+          <button id="ganPlayBtn" class="ctrl primary">Train</button>
+        </div>
+      </div>
+
+      <!-- VAE Visual -->
+      <div id="vgVaeView" class="vg-flow">
+        <div class="vg-card">
+          <div class="col-title">1. Real Input</div>
+          <canvas id="vaeInCanvas" class="main" width="110" height="110"></canvas>
+          <div class="muted" style="font-size:12px">Encoder isse compress karta hai</div>
+        </div>
+        <div class="vg-arrow">&rarr;</div>
+        <div class="vg-card">
+          <div class="col-title">2. Latent Space (Smooth Cloud)</div>
+          <canvas id="latentCanvas" class="main interactive" width="160" height="120"></canvas>
+          <div id="latentReadout" class="mono" style="font-size:12px">z = (0.0, 0.0)</div>
+        </div>
+        <div class="vg-arrow">&rarr;</div>
+        <div class="vg-card">
+          <div class="col-title">3. Decoder Output</div>
+          <canvas id="vaeOutCanvas" class="main" width="110" height="110"></canvas>
+          <div id="vaeMood" class="green" style="font-size:12px">Neutral Face</div>
+        </div>
+      </div>
+
+      <!-- GAN Visual -->
+      <div id="vgGanView" class="vg-flow" style="display:none">
+        <div class="vg-card">
+          <div class="col-title">1. Random Noise (z)</div>
+          <canvas id="noiseCanvas" class="main" width="110" height="110"></canvas>
+          <div class="muted" style="font-size:12px">Generator ka input</div>
+        </div>
+        <div class="vg-arrow">&rarr;</div>
+        <div class="vg-card">
+          <div class="col-title">2. Generator (Fake)</div>
+          <canvas id="fakeCanvas" class="main" width="110" height="110"></canvas>
+          <div id="genQuality" class="err" style="font-size:12px">Bekar / Noisy Fake</div>
+        </div>
+        <div class="vg-arrow">vs</div>
+        <div class="vg-card">
+          <div class="col-title">3. Discriminator (Judge)</div>
+          <canvas id="realCanvas" class="main" width="110" height="110"></canvas>
+          <div id="discScore" class="mono" style="font-size:12px">Fake caught!</div>
+        </div>
+      </div>
+
+      <div class="status">
+        <span id="vgExplain"></span>
+      </div>
+
+      <div class="notes-box">
+        <strong>VAE &amp; GAN Notes (CNN se aage Generative AI):</strong>
+        <ul>
+          <li><strong>CNN vs Generative Models:</strong> CNN image dekh kar <em>label</em> batata hai (<span class="code-pill">Image &rarr; "Car"</span>), jabki VAE aur GAN numbers/noise se <strong>nayi images banate hain</strong> (<span class="code-pill">z &rarr; New Image</span>).</li>
+          <li><strong>VAE (Variational Autoencoder):</strong> <em>Encoder</em> image ko smooth Gaussian Latent Space (<span class="code-pill">KL Loss</span>) mein daalta hai aur <em>Decoder</em> beech ke kisi bhi point se nayi image bana deta hai. Training stable hoti hai, par output thoda soft/blurry ho sakta hai.</li>
+          <li><strong>GAN (Chor vs Police Game):</strong> <em>Generator</em> random noise se fake image banata hai aur <em>Discriminator</em> real vs fake pakadta hai. Dono ki ladai se Generator bahut <strong>sharp &amp; realistic</strong> images banana seekh jata hai!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: GAUSSIAN EXPLAINED ==================== -->
+    <div id="gaussTab" class="panel">
+      <div class="controls">
+        <div class="group">
+          <span class="label">Mean (&mu;):</span>
+          <input id="muSlider" type="range" min="-2.5" max="2.5" step="0.1" value="0" style="width:100px" />
+          <span id="muVal" class="mono" style="font-size:12px;width:32px">0.0</span>
+          <span class="label" style="margin-left:8px">Spread (&sigma;):</span>
+          <input id="sigSlider" type="range" min="0.4" max="2.2" step="0.1" value="1.0" style="width:100px" />
+          <span id="sigVal" class="mono" style="font-size:12px;width:28px">1.0</span>
+        </div>
+        <div class="group">
+          <span class="label">Connection:</span>
+          <button data-pre="bell" class="ctrl g-pre-btn active">Bell Curve</button>
+          <button data-pre="blur" class="ctrl g-pre-btn">3&times;3 Blur</button>
+          <button data-pre="vae" class="ctrl g-pre-btn">VAE Cloud</button>
+        </div>
+      </div>
+
+      <div class="gauss-layout">
+        <div class="vg-card" style="padding:10px">
+          <canvas id="bellCanvas" width="460" height="225" style="width:100%;height:auto;border-radius:8px"></canvas>
+        </div>
+
+        <div class="vg-card" style="justify-content:space-between;padding:14px">
+          <div id="gSideTitle" class="col-title">Real-Life Example</div>
+          <div id="gSideBody" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;margin:auto 0"></div>
+          <div id="gSideFoot" class="muted" style="font-size:12px;line-height:1.45"></div>
+        </div>
+      </div>
+
+      <div class="status">
+        <span id="gExplain"></span>
+      </div>
+
+      <div class="notes-box">
+        <strong>Gaussian Notes (Ek Hi Rule Har Jagah):</strong>
+        <ul>
+          <li><strong>Simple Matlab:</strong> <em>"Beech (Average) ke paas sabse zyada, aur dono kinaron par jaane par dheere-dheere kam!"</em> Shape ghanti jaisa hota hai, isliye isse <strong>Bell Curve</strong> ya <strong>Normal Distribution</strong> bhi kehte hain.</li>
+          <li><strong>Sirf 2 Buttons:</strong> <span class="code-pill">Mean (&mu;)</span> bell ka center left/right khiskata hai, aur <span class="code-pill">Std Dev (&sigma;)</span> bell ko patla-uncha ya chauda-chapta banata hai. Lagbhag <strong>68% data</strong> hamesha <span class="code-pill">&mu; &plusmn; &sigma;</span> zone mein hota hai.</li>
+          <li><strong>3 Jagah Use:</strong> <em>Gaussian Blur</em> (center pixel ko sabse zyada weight 4, corners ko 1), <em>VAE Latent Space</em> (points center ke paas smooth cloud mein), aur <em>LiDAR/Sensor Noise</em> (chhoti galti aksar, badi galti kabhi-kabhi).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      Made by <strong>Abhay Nautiyal</strong> &bull; Research Associate @ <strong>BEL CRL</strong>
+    </div>
+  </div>
+
+  <script>
+    const N = 16;
+
+    function makeGrid(fill) {
+      return Array.from({ length: N }, () =>
+        Array.from({ length: N }, () => [...fill])
+      );
+    }
+    function paintRect(g, x0, y0, x1, y1, col) {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (y >= 0 && y < N && x >= 0 && x < N) g[y][x] = [...col];
+        }
+      }
+    }
+    function clamp(v) {
+      return Math.max(0, Math.min(255, Math.round(v)));
+    }
+
+    function buildImages() {
+      const house = makeGrid([90, 175, 245]);
+      paintRect(house, 0, 12, 15, 15, [55, 165, 65]);
+      for (let r = 0; r < 5; r++) paintRect(house, 7 - r, 2 + r, 8 + r, 2 + r, [215, 55, 45]);
+      paintRect(house, 3, 7, 12, 12, [245, 232, 195]);
+      paintRect(house, 5, 9, 7, 12, [95, 55, 30]);
+      paintRect(house, 9, 8, 11, 10, [250, 210, 55]);
+
+      const noisy = house.map((row) => row.map((px) => [...px]));
+      const noiseSpots = [
+        [1, 2, 255], [4, 1, 20], [13, 3, 250], [2, 10, 20],
+        [14, 9, 255], [6, 8, 240], [10, 11, 30], [13, 14, 245],
+        [2, 14, 20], [8, 4, 25], [11, 6, 255], [1, 6, 250],
+      ];
+      for (const [x, y, v] of noiseSpots) noisy[y][x] = [v, v, v];
+
+      const car = makeGrid([120, 195, 250]);
+      paintRect(car, 0, 12, 15, 15, [75, 80, 88]);
+      paintRect(car, 2, 8, 13, 11, [225, 45, 45]);
+      paintRect(car, 4, 5, 11, 7, [225, 45, 45]);
+      paintRect(car, 5, 6, 7, 7, [185, 235, 255]);
+      paintRect(car, 9, 6, 10, 7, [185, 235, 255]);
+      paintRect(car, 4, 11, 5, 12, [25, 25, 28]);
+      paintRect(car, 10, 11, 11, 12, [25, 25, 28]);
+
+      const stop = makeGrid([105, 180, 245]);
+      paintRect(stop, 0, 12, 15, 15, [60, 155, 70]);
+      paintRect(stop, 7, 10, 8, 15, [135, 140, 148]);
+      paintRect(stop, 4, 2, 11, 9, [220, 35, 35]);
+      paintRect(stop, 4, 2, 4, 2, [105, 180, 245]);
+      paintRect(stop, 11, 2, 11, 2, [105, 180, 245]);
+      paintRect(stop, 4, 9, 4, 9, [105, 180, 245]);
+      paintRect(stop, 11, 9, 11, 9, [105, 180, 245]);
+      paintRect(stop, 5, 5, 10, 6, [250, 250, 250]);
+
+      return { house, noisy, car, stop };
+    }
+
+    const IMAGES = buildImages();
+
+    // ==================== TAB NAVIGATION ====================
+    let activeTab = 'edgeTab';
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) =>
+          b.classList.toggle('active', b.dataset.tab === activeTab)
+        );
+        document.querySelectorAll('.panel').forEach((p) =>
+          p.classList.toggle('active', p.id === activeTab)
+        );
+      });
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', (e) => {
+      document.body.classList.toggle('light');
+      e.target.textContent = document.body.classList.contains('light') ? 'Dark Mode' : 'Light Mode';
+      drawGaussTab();
+    });
+
+    // ==================== TAB 1: EDGE LOGIC ====================
+    const E_OUT = N - 2;
+    const E_FILTERS = {
+      vert: {
+        k: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]],
+        mode: 'edge',
+        desc: 'Left minus Right: khadi (vertical) boundary pakadta hai!',
+      },
+      horiz: {
+        k: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]],
+        mode: 'edge',
+        desc: 'Top minus Bottom: leti hui (horizontal) boundary pakadta hai!',
+      },
+      all: {
+        k: [[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]],
+        mode: 'edge',
+        desc: 'Center ko aas-paas se compare karke poori outline nikalta hai!',
+      },
+      red: {
+        k: [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+        mode: 'red',
+        desc: 'RGB mein jahan Red zyada aur Green/Blue kam ho, wahan glow karta hai!',
+      },
+    };
+
+    let eImgKey = 'house';
+    let eFltKey = 'vert';
+    let eX = 2;
+    let eY = 2;
+    let ePlaying = true;
+
+    const eRgbCanvas = document.getElementById('eRgbCanvas');
+    const eOutCanvas = document.getElementById('eOutCanvas');
+    const rChan = document.getElementById('rChan');
+    const gChan = document.getElementById('gChan');
+    const bChan = document.getElementById('bChan');
+    const eKernelGrid = document.getElementById('eKernelGrid');
+    const eScoreBadge = document.getElementById('eScoreBadge');
+    const eReason = document.getElementById('eReason');
+    const eExplain = document.getElementById('eExplain');
+    const ePosLabel = document.getElementById('ePosLabel');
+    const ePlayBtn = document.getElementById('ePlayBtn');
+
+    function luma(rgb) {
+      return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+    }
+
+    function computeEdgeScore(img, flt, ox, oy) {
+      let sum = 0;
+      for (let ky = 0; ky < 3; ky++) {
+        for (let kx = 0; kx < 3; kx++) {
+          const px = img[oy + ky][ox + kx];
+          if (flt.mode === 'red') {
+            sum += Math.max(0, px[0] - 0.5 * (px[1] + px[2])) * flt.k[ky][kx];
+          } else {
+            sum += luma(px) * flt.k[ky][kx];
+          }
+        }
+      }
+      if (flt.mode === 'red') return Math.min(255, Math.round(sum / 9));
+      const norm = eFltKey === 'all' ? Math.abs(sum) / 3 : Math.abs(sum) / 2.2;
+      return Math.min(255, Math.round(norm));
+    }
+
+    function drawChannel(canvas, img, chIdx) {
+      const ctx = canvas.getContext('2d');
+      const s = canvas.width / N;
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const v = img[y][x][chIdx];
+          ctx.fillStyle = `rgb(${chIdx === 0 ? v : 0},${chIdx === 1 ? v : 0},${chIdx === 2 ? v : 0})`;
+          ctx.fillRect(x * s, y * s, Math.ceil(s), Math.ceil(s));
+        }
+      }
+    }
+
+    function updateEdgeButtons() {
+      document.querySelectorAll('.e-img-btn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.img === eImgKey)
+      );
+      document.querySelectorAll('.e-flt-btn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.flt === eFltKey)
+      );
+      ePlayBtn.textContent = ePlaying ? 'Pause' : 'Play';
+    }
+
+    function renderEdgeKernel() {
+      const flt = E_FILTERS[eFltKey];
+      eKernelGrid.innerHTML = '';
+      for (let ky = 0; ky < 3; ky++) {
+        for (let kx = 0; kx < 3; kx++) {
+          const v = flt.k[ky][kx];
+          const cell = document.createElement('div');
+          cell.className = 'k-cell';
+          if (v > 0) cell.style.background = 'rgba(34, 197, 94, 0.2)';
+          else if (v < 0) cell.style.background = 'rgba(239, 68, 68, 0.2)';
+          cell.textContent = v > 0 ? `+${v}` : `${v}`;
+          eKernelGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function drawEdgeTab() {
+      const img = IMAGES[eImgKey];
+      const flt = E_FILTERS[eFltKey];
+      const rctx = eRgbCanvas.getContext('2d');
+      const ps = eRgbCanvas.width / N;
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const [r, g, b] = img[y][x];
+          rctx.fillStyle = `rgb(${r},${g},${b})`;
+          rctx.fillRect(x * ps, y * ps, ps, ps);
+        }
+      }
+      rctx.strokeStyle = 'rgba(0,0,0,0.1)';
+      rctx.lineWidth = 0.5;
+      for (let i = 1; i < N; i++) {
+        rctx.beginPath(); rctx.moveTo(i * ps, 0); rctx.lineTo(i * ps, eRgbCanvas.height); rctx.stroke();
+        rctx.beginPath(); rctx.moveTo(0, i * ps); rctx.lineTo(eRgbCanvas.width, i * ps); rctx.stroke();
+      }
+      rctx.strokeStyle = '#facc15';
+      rctx.lineWidth = 2.5;
+      rctx.strokeRect(eX * ps + 1, eY * ps + 1, 3 * ps - 2, 3 * ps - 2);
+
+      drawChannel(rChan, img, 0);
+      drawChannel(gChan, img, 1);
+      drawChannel(bChan, img, 2);
+
+      const octx = eOutCanvas.getContext('2d');
+      const os = eOutCanvas.width / E_OUT;
+      for (let y = 0; y < E_OUT; y++) {
+        for (let x = 0; x < E_OUT; x++) {
+          const sc = computeEdgeScore(img, flt, x, y);
+          octx.fillStyle =
+            flt.mode === 'red'
+              ? `rgb(${sc}, ${Math.round(sc * 0.2)}, ${Math.round(sc * 0.2)})`
+              : `rgb(${sc},${sc},${sc})`;
+          octx.fillRect(x * os, y * os, Math.ceil(os), Math.ceil(os));
+        }
+      }
+      octx.strokeStyle = '#f59e0b';
+      octx.lineWidth = 2;
+      octx.strokeRect(eX * os + 1, eY * os + 1, os - 2, os - 2);
+
+      const activeScore = computeEdgeScore(img, flt, eX, eY);
+      eScoreBadge.textContent = `${activeScore} / 255`;
+      ePosLabel.textContent = `pos: (${eX}, ${eY})`;
+      eExplain.textContent = flt.desc;
+      if (flt.mode === 'red') {
+        eReason.textContent =
+          activeScore > 80 ? 'Yahan Red channel strong hai -> High score!' : 'Yahan Red kam hai -> Low score.';
+      } else {
+        eReason.textContent =
+          activeScore > 75
+            ? 'Pixels mein bada color/brightness badlav -> Edge mila!'
+            : 'Is 3x3 box mein pixels lagbhag same hain -> No edge.';
+      }
+    }
+
+    document.querySelectorAll('.e-img-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        eImgKey = btn.dataset.img;
+        updateEdgeButtons();
+        drawEdgeTab();
+      })
+    );
+    document.querySelectorAll('.e-flt-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        eFltKey = btn.dataset.flt;
+        updateEdgeButtons();
+        renderEdgeKernel();
+        drawEdgeTab();
+      })
+    );
+    ePlayBtn.addEventListener('click', () => {
+      ePlaying = !ePlaying;
+      updateEdgeButtons();
+    });
+    function moveEdgePointer(e) {
+      const rect = eRgbCanvas.getBoundingClientRect();
+      const px = Math.floor(((e.clientX - rect.left) / rect.width) * N);
+      const py = Math.floor(((e.clientY - rect.top) / rect.height) * N);
+      eX = Math.max(0, Math.min(E_OUT - 1, px - 1));
+      eY = Math.max(0, Math.min(E_OUT - 1, py - 1));
+      drawEdgeTab();
+    }
+    eRgbCanvas.addEventListener('pointerdown', (e) => {
+      ePlaying = false;
+      updateEdgeButtons();
+      moveEdgePointer(e);
+    });
+    eRgbCanvas.addEventListener('pointermove', (e) => {
+      if (!ePlaying || e.buttons > 0) moveEdgePointer(e);
+    });
+
+    // ==================== TAB 2: BLUR & DIMENSIONALITY REDUCTION ====================
+    const B_MODES = {
+      blur_s1: {
+        title: '2. 3\u00d73 Box Blur (Stride 1)',
+        kSize: 3,
+        stride: 1,
+        op: 'avg',
+        weights: [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+        labels: [['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9']],
+        div: 9,
+        desc: 'Har 3\u00d73 box ka average -> noise smooth (blur), size 16\u00d716 \u2192 14\u00d714!',
+      },
+      gauss_s1: {
+        title: '2. 3\u00d73 Gaussian Blur (Stride 1)',
+        kSize: 3,
+        stride: 1,
+        op: 'avg',
+        weights: [[1, 2, 1], [2, 4, 2], [1, 2, 1]],
+        labels: [['1/16', '2/16', '1/16'], ['2/16', '4/16', '2/16'], ['1/16', '2/16', '1/16']],
+        div: 16,
+        desc: 'Center ko zyada weight (4/16) -> natural blur, sharp noise gayab!',
+      },
+      blur_s2: {
+        title: '2. 3\u00d73 Blur + Stride 2',
+        kSize: 3,
+        stride: 2,
+        op: 'avg',
+        weights: [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+        labels: [['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9']],
+        div: 9,
+        desc: 'Filter 2-2 pixels jump karta hai \u2192 Blur + Bada Dimensionality Reduction (16\u00d716 \u2192 7\u00d77)!',
+      },
+      avg_pool: {
+        title: '2. 2\u00d72 Avg Pooling (Stride 2)',
+        kSize: 2,
+        stride: 2,
+        op: 'avg',
+        weights: [[1, 1], [1, 1]],
+        labels: [['1/4', '1/4'], ['1/4', '1/4']],
+        div: 4,
+        desc: '2\u00d72 pixels ka average lekar 1 pixel \u2192 Size seedha aadha (16\u00d716 \u2192 8\u00d78)!',
+      },
+      max_pool: {
+        title: '2. 2\u00d72 Max Pooling (Stride 2)',
+        kSize: 2,
+        stride: 2,
+        op: 'max',
+        weights: [[1, 1], [1, 1]],
+        labels: [['MAX', 'MAX'], ['MAX', 'MAX']],
+        div: 1,
+        desc: '2\u00d72 block mein se sabse strong/bright pixel chunta hai \u2192 Size aadha (16\u00d716 \u2192 8\u00d78)!',
+      },
+    };
+
+    let bModeKey = 'blur_s1';
+    let bImgKey = 'noisy';
+    let bOutX = 0;
+    let bOutY = 0;
+    let bPlaying = true;
+
+    const bInCanvas = document.getElementById('bInCanvas');
+    const bOutCanvas = document.getElementById('bOutCanvas');
+    const bOpTitle = document.getElementById('bOpTitle');
+    const bKernelGrid = document.getElementById('bKernelGrid');
+    const bDimReadout = document.getElementById('bDimReadout');
+    const bPctReadout = document.getElementById('bPctReadout');
+    const bOutTitle = document.getElementById('bOutTitle');
+    const bOutPxCount = document.getElementById('bOutPxCount');
+    const bExplain = document.getElementById('bExplain');
+    const bStepInfo = document.getElementById('bStepInfo');
+    const bPlayBtn = document.getElementById('bPlayBtn');
+
+    function getBlurOutDim(mode) {
+      return Math.floor((N - mode.kSize) / mode.stride) + 1;
+    }
+
+    function applyBlurOrPool(img, mode, inX, inY) {
+      if (mode.op === 'max') {
+        let mr = 0, mg = 0, mb = 0;
+        for (let ky = 0; ky < mode.kSize; ky++) {
+          for (let kx = 0; kx < mode.kSize; kx++) {
+            const px = img[inY + ky][inX + kx];
+            if (px[0] > mr) mr = px[0];
+            if (px[1] > mg) mg = px[1];
+            if (px[2] > mb) mb = px[2];
+          }
+        }
+        return [mr, mg, mb];
+      }
+      let r = 0, g = 0, b = 0;
+      for (let ky = 0; ky < mode.kSize; ky++) {
+        for (let kx = 0; kx < mode.kSize; kx++) {
+          const w = mode.weights[ky][kx];
+          const px = img[inY + ky][inX + kx];
+          r += px[0] * w;
+          g += px[1] * w;
+          b += px[2] * w;
+        }
+      }
+      return [clamp(r / mode.div), clamp(g / mode.div), clamp(b / mode.div)];
+    }
+
+    function updateBlurButtons() {
+      document.querySelectorAll('.b-mode-btn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.mode === bModeKey)
+      );
+      document.querySelectorAll('.b-img-btn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.img === bImgKey)
+      );
+      bPlayBtn.textContent = bPlaying ? 'Pause' : 'Play';
+    }
+
+    function renderBlurKernel() {
+      const mode = B_MODES[bModeKey];
+      bOpTitle.textContent = mode.title;
+      bKernelGrid.style.gridTemplateColumns = `repeat(${mode.kSize}, 44px)`;
+      bKernelGrid.innerHTML = '';
+      for (let ky = 0; ky < mode.kSize; ky++) {
+        for (let kx = 0; kx < mode.kSize; kx++) {
+          const cell = document.createElement('div');
+          cell.className = 'k-cell';
+          if (mode.kSize === 3 && ky === 1 && kx === 1 && bModeKey === 'gauss_s1') {
+            cell.style.background = 'rgba(59, 130, 246, 0.22)';
+          } else if (mode.op === 'max') {
+            cell.style.background = 'rgba(250, 204, 21, 0.16)';
+          }
+          cell.textContent = mode.labels[ky][kx];
+          bKernelGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function drawBlurTab() {
+      const img = IMAGES[bImgKey];
+      const mode = B_MODES[bModeKey];
+      const outDim = getBlurOutDim(mode);
+      if (bOutX >= outDim) bOutX = 0;
+      if (bOutY >= outDim) bOutY = 0;
+
+      const inX = bOutX * mode.stride;
+      const inY = bOutY * mode.stride;
+
+      const ictx = bInCanvas.getContext('2d');
+      const ps = bInCanvas.width / N;
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const [r, g, b] = img[y][x];
+          ictx.fillStyle = `rgb(${r},${g},${b})`;
+          ictx.fillRect(x * ps, y * ps, ps, ps);
+        }
+      }
+      ictx.strokeStyle = 'rgba(0,0,0,0.08)';
+      ictx.lineWidth = 0.5;
+      for (let i = 1; i < N; i++) {
+        ictx.beginPath(); ictx.moveTo(i * ps, 0); ictx.lineTo(i * ps, bInCanvas.height); ictx.stroke();
+        ictx.beginPath(); ictx.moveTo(0, i * ps); ictx.lineTo(bInCanvas.width, i * ps); ictx.stroke();
+      }
+      ictx.strokeStyle = '#facc15';
+      ictx.lineWidth = 2.5;
+      ictx.strokeRect(inX * ps + 1, inY * ps + 1, mode.kSize * ps - 2, mode.kSize * ps - 2);
+
+      const octx = bOutCanvas.getContext('2d');
+      const os = bOutCanvas.width / outDim;
+      for (let oy = 0; oy < outDim; oy++) {
+        for (let ox = 0; ox < outDim; ox++) {
+          const [r, g, b] = applyBlurOrPool(img, mode, ox * mode.stride, oy * mode.stride);
+          octx.fillStyle = `rgb(${r},${g},${b})`;
+          octx.fillRect(ox * os, oy * os, Math.ceil(os), Math.ceil(os));
+        }
+      }
+      octx.strokeStyle = 'rgba(0,0,0,0.16)';
+      octx.lineWidth = 0.7;
+      for (let i = 1; i < outDim; i++) {
+        octx.beginPath(); octx.moveTo(i * os, 0); octx.lineTo(i * os, bOutCanvas.height); octx.stroke();
+        octx.beginPath(); octx.moveTo(0, i * os); octx.lineTo(bOutCanvas.width, i * os); octx.stroke();
+      }
+      octx.strokeStyle = '#facc15';
+      octx.lineWidth = 2.5;
+      octx.strokeRect(bOutX * os + 1, bOutY * os + 1, os - 2, os - 2);
+
+      const inTotal = N * N;
+      const outTotal = outDim * outDim;
+      const pct = Math.round(((inTotal - outTotal) / inTotal) * 100);
+      bOutTitle.textContent = `3. Output (${outDim}\u00d7${outDim})`;
+      bOutPxCount.textContent = `${outTotal} pixels`;
+      bDimReadout.textContent = `16\u00d716 \u2192 ${outDim}\u00d7${outDim}`;
+      bPctReadout.textContent = `-${pct}% pixels (smaller!)`;
+      bExplain.textContent = mode.desc;
+      bStepInfo.textContent = `in:(${inX},${inY}) \u2192 out:(${bOutX},${bOutY})`;
+    }
+
+    document.querySelectorAll('.b-mode-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        bModeKey = btn.dataset.mode;
+        bOutX = 0;
+        bOutY = 0;
+        updateBlurButtons();
+        renderBlurKernel();
+        drawBlurTab();
+      })
+    );
+    document.querySelectorAll('.b-img-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        bImgKey = btn.dataset.img;
+        updateBlurButtons();
+        drawBlurTab();
+      })
+    );
+    bPlayBtn.addEventListener('click', () => {
+      bPlaying = !bPlaying;
+      updateBlurButtons();
+    });
+    function moveBlurPointer(e) {
+      const mode = B_MODES[bModeKey];
+      const outDim = getBlurOutDim(mode);
+      const rect = bInCanvas.getBoundingClientRect();
+      const px = Math.floor(((e.clientX - rect.left) / rect.width) * N);
+      const py = Math.floor(((e.clientY - rect.top) / rect.height) * N);
+      bOutX = Math.max(0, Math.min(outDim - 1, Math.floor(px / mode.stride)));
+      bOutY = Math.max(0, Math.min(outDim - 1, Math.floor(py / mode.stride)));
+      drawBlurTab();
+    }
+    bInCanvas.addEventListener('pointerdown', (e) => {
+      bPlaying = false;
+      updateBlurButtons();
+      moveBlurPointer(e);
+    });
+    bInCanvas.addEventListener('pointermove', (e) => {
+      if (!bPlaying || e.buttons > 0) moveBlurPointer(e);
+    });
+
+    // ==================== TAB 4: VAE & GAN ====================
+    let vgMode = 'vae';
+    let z1 = 0.5;
+    let z2 = 0.5;
+    let vgEpoch = 15;
+    let ganRunning = false;
+
+    const vgVaeBtn = document.getElementById('vgVaeBtn');
+    const vgGanBtn = document.getElementById('vgGanBtn');
+    const vgVaeCtrl = document.getElementById('vgVaeCtrl');
+    const vgGanCtrl = document.getElementById('vgGanCtrl');
+    const vgVaeView = document.getElementById('vgVaeView');
+    const vgGanView = document.getElementById('vgGanView');
+    const z1Slider = document.getElementById('z1Slider');
+    const z2Slider = document.getElementById('z2Slider');
+    const epochSlider = document.getElementById('epochSlider');
+    const epochText = document.getElementById('epochText');
+    const ganPlayBtn = document.getElementById('ganPlayBtn');
+    const vgExplain = document.getElementById('vgExplain');
+    const latentCanvas = document.getElementById('latentCanvas');
+
+    function drawFace(canvas, smileAmt, warmthAmt, noiseAmt) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bgR = Math.round(35 + warmthAmt * 30);
+      const bgB = Math.round(75 - warmthAmt * 30);
+      ctx.fillStyle = `rgb(${bgR}, 45, ${bgB})`;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const rad = w * 0.34;
+
+      const r = Math.round(215 + warmthAmt * 35);
+      const g = Math.round(175 + warmthAmt * 25);
+      const b = Math.round(135 - warmthAmt * 40);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(cx - rad * 0.36, cy - rad * 0.2, rad * 0.11, 0, Math.PI * 2);
+      ctx.arc(cx + rad * 0.36, cy - rad * 0.2, rad * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      const curve = (smileAmt - 0.5) * rad * 0.65;
+      ctx.beginPath();
+      ctx.moveTo(cx - rad * 0.38, cy + rad * 0.25);
+      ctx.quadraticCurveTo(cx, cy + rad * 0.25 + curve, cx + rad * 0.38, cy + rad * 0.25);
+      ctx.stroke();
+
+      if (noiseAmt > 0.02) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        let seed = Math.round(noiseAmt * 997) + 13;
+        for (let i = 0; i < d.length; i += 4) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          d[i] = Math.round(d[i] * (1 - noiseAmt) + (seed & 255) * noiseAmt);
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          d[i + 1] = Math.round(d[i + 1] * (1 - noiseAmt) + (seed & 255) * noiseAmt);
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          d[i + 2] = Math.round(d[i + 2] * (1 - noiseAmt) + (seed & 255) * noiseAmt);
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+    }
+
+    function drawLatentCloud() {
+      const ctx = latentCanvas.getContext('2d');
+      const w = latentCanvas.width;
+      const h = latentCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const grad = ctx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.45);
+      grad.addColorStop(0, 'rgba(59, 130, 246, 0.38)');
+      grad.addColorStop(1, 'rgba(59, 130, 246, 0.04)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#94a3b8';
+      const pts = [
+        [0.25, 0.3], [0.35, 0.45], [0.28, 0.65], [0.48, 0.35],
+        [0.52, 0.55], [0.62, 0.4], [0.72, 0.6], [0.68, 0.28],
+        [0.42, 0.72], [0.58, 0.7], [0.78, 0.45], [0.22, 0.5],
+      ];
+      for (const [px, py] of pts) {
+        ctx.beginPath();
+        ctx.arc(px * w, py * h, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 4); ctx.lineTo(w / 2, h - 4);
+      ctx.moveTo(4, h / 2); ctx.lineTo(w - 4, h / 2);
+      ctx.stroke();
+
+      const x = 12 + z1 * (w - 24);
+      const y = 12 + (1 - z2) * (h - 24);
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawNoiseBox(canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const imgData = ctx.createImageData(w, h);
+      let s = 42;
+      for (let i = 0; i < imgData.data.length; i += 4) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const v = s & 255;
+        imgData.data[i] = v;
+        imgData.data[i + 1] = (v * 3) & 255;
+        imgData.data[i + 2] = (v * 7) & 255;
+        imgData.data[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function drawVgTab() {
+      vgVaeBtn.classList.toggle('active', vgMode === 'vae');
+      vgGanBtn.classList.toggle('active', vgMode === 'gan');
+      vgVaeCtrl.style.display = vgMode === 'vae' ? 'flex' : 'none';
+      vgVaeView.style.display = vgMode === 'vae' ? 'grid' : 'none';
+      vgGanCtrl.style.display = vgMode === 'gan' ? 'flex' : 'none';
+      vgGanView.style.display = vgMode === 'gan' ? 'grid' : 'none';
+
+      if (vgMode === 'vae') {
+        drawFace(document.getElementById('vaeInCanvas'), 0.85, 0.65, 0);
+        drawLatentCloud();
+        drawFace(document.getElementById('vaeOutCanvas'), z1, z2, 0);
+        const nz1 = ((z1 - 0.5) * 4).toFixed(1);
+        const nz2 = ((z2 - 0.5) * 4).toFixed(1);
+        document.getElementById('latentReadout').textContent = `z = (${nz1}, ${nz2})`;
+        document.getElementById('vaeMood').textContent =
+          z1 > 0.65 ? 'Happy Face!' : z1 < 0.35 ? 'Sad Face!' : 'Neutral Face';
+        vgExplain.textContent =
+          'VAE: Latent Space cloud mein click ya sliders move karo — Decoder har point se nayi smooth image banata hai!';
+      } else {
+        drawNoiseBox(document.getElementById('noiseCanvas'));
+        const noiseAmt = Math.max(0, 1 - vgEpoch / 90);
+        drawFace(document.getElementById('fakeCanvas'), 0.85, 0.7, noiseAmt);
+        drawFace(document.getElementById('realCanvas'), 0.85, 0.7, 0);
+        epochText.textContent = `Ep ${vgEpoch}`;
+
+        const fakeProb = Math.min(49, Math.round((vgEpoch / 100) * 48));
+        const genQ = document.getElementById('genQuality');
+        const dScore = document.getElementById('discScore');
+        if (vgEpoch < 30) {
+          genQ.textContent = 'Bekar / Noisy Fake';
+          genQ.className = 'err';
+          dScore.textContent = `Fake caught! (${100 - fakeProb}% sure fake)`;
+        } else if (vgEpoch < 75) {
+          genQ.textContent = 'Seekh raha hai...';
+          genQ.className = 'warn';
+          dScore.textContent = `Judge confused (${fakeProb}% real lag raha)`;
+        } else {
+          genQ.textContent = 'Bilkul Real Jaisa!';
+          genQ.className = 'green';
+          dScore.textContent = '50/50! Judge bhi confuse';
+        }
+        vgExplain.textContent =
+          'GAN: Generator (nakli banane wala) aur Discriminator (police) lad kar ek doosre ko smart banate hain!';
+      }
+    }
+
+    vgVaeBtn.addEventListener('click', () => { vgMode = 'vae'; drawVgTab(); });
+    vgGanBtn.addEventListener('click', () => { vgMode = 'gan'; drawVgTab(); });
+    z1Slider.addEventListener('input', (e) => { z1 = e.target.value / 100; drawVgTab(); });
+    z2Slider.addEventListener('input', (e) => { z2 = e.target.value / 100; drawVgTab(); });
+    epochSlider.addEventListener('input', (e) => {
+      ganRunning = false;
+      ganPlayBtn.textContent = 'Train';
+      vgEpoch = Number(e.target.value);
+      drawVgTab();
+    });
+    ganPlayBtn.addEventListener('click', () => {
+      if (vgEpoch >= 100) vgEpoch = 0;
+      ganRunning = !ganRunning;
+      ganPlayBtn.textContent = ganRunning ? 'Pause' : 'Train';
+    });
+    function pickLatent(e) {
+      const r = latentCanvas.getBoundingClientRect();
+      z1 = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      z2 = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+      z1Slider.value = Math.round(z1 * 100);
+      z2Slider.value = Math.round(z2 * 100);
+      drawVgTab();
+    }
+    latentCanvas.addEventListener('pointerdown', pickLatent);
+    latentCanvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) pickLatent(e); });
+
+    // ==================== TAB 5: GAUSSIAN EXPLAINED ====================
+    let gMu = 0.0;
+    let gSigma = 1.0;
+    let gPreset = 'bell';
+
+    const muSlider = document.getElementById('muSlider');
+    const sigSlider = document.getElementById('sigSlider');
+    const muVal = document.getElementById('muVal');
+    const sigVal = document.getElementById('sigVal');
+    const bellCanvas = document.getElementById('bellCanvas');
+    const gSideTitle = document.getElementById('gSideTitle');
+    const gSideBody = document.getElementById('gSideBody');
+    const gSideFoot = document.getElementById('gSideFoot');
+    const gExplain = document.getElementById('gExplain');
+
+    function gaussPdf(x, m, s) {
+      const z = (x - m) / s;
+      return Math.exp(-0.5 * z * z) / (s * Math.sqrt(2 * Math.PI));
+    }
+
+    function drawBellCurve() {
+      const ctx = bellCanvas.getContext('2d');
+      const w = bellCanvas.width;
+      const h = bellCanvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const textCol = cs.getPropertyValue('--text').trim() || '#f1f5f9';
+      const mutedCol = cs.getPropertyValue('--muted').trim() || '#94a3b8';
+      const primaryCol = cs.getPropertyValue('--primary').trim() || '#3b82f6';
+      const borderCol = cs.getPropertyValue('--border').trim() || '#334155';
+
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 24, padR = 16, padT = 22, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const xMin = -5, xMax = 5, yMax = 1.05;
+      const toX = (xv) => padL + ((xv - xMin) / (xMax - xMin)) * plotW;
+      const toY = (yv) => padT + plotH - (yv / yMax) * plotH;
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(w - padR, toY(0));
+      ctx.stroke();
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (let t = -4; t <= 4; t += 2) {
+        const tx = toX(t);
+        ctx.beginPath();
+        ctx.moveTo(tx, toY(0));
+        ctx.lineTo(tx, toY(0) + 4);
+        ctx.stroke();
+        ctx.fillText(String(t), tx, toY(0) + 16);
+      }
+
+      const sLeft = Math.max(xMin, gMu - gSigma);
+      const sRight = Math.min(xMax, gMu + gSigma);
+      ctx.beginPath();
+      ctx.moveTo(toX(sLeft), toY(0));
+      for (let xv = sLeft; xv <= sRight; xv += 0.05) {
+        ctx.lineTo(toX(xv), toY(gaussPdf(xv, gMu, gSigma)));
+      }
+      ctx.lineTo(toX(sRight), toY(0));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const xv = xMin + (px / plotW) * (xMax - xMin);
+        const yv = gaussPdf(xv, gMu, gSigma);
+        if (px === 0) ctx.moveTo(toX(xv), toY(yv));
+        else ctx.lineTo(toX(xv), toY(yv));
+      }
+      ctx.strokeStyle = primaryCol;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      const mx = toX(gMu);
+      const peakY = toY(gaussPdf(gMu, gMu, gSigma));
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(mx, toY(0));
+      ctx.lineTo(mx, peakY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = textCol;
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(`Peak = \u03bc (${gMu.toFixed(1)})`, mx, Math.max(13, peakY - 6));
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = '11px sans-serif';
+      ctx.fillText('Blue area = 68% values (\u03bc \u00b1 \u03c3)', w / 2, padT + 10);
+    }
+
+    function drawGaussSide() {
+      gSideBody.innerHTML = '';
+      if (gPreset === 'bell') {
+        gSideTitle.textContent = 'Real-Life Example (Marks / Height)';
+        [
+          ['Bahut Kam (Left)', 12, 'Kam log'],
+          ['Average ke Paas', 88, 'Sabse Zyada'],
+          ['Bahut Kam (Right)', 12, 'Kam log'],
+        ].forEach(([lbl, pct, tag]) => {
+          const item = document.createElement('div');
+          item.style.width = '100%';
+          item.innerHTML = `
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px" class="muted">
+              <span>${lbl}</span><span>${tag}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+          gSideBody.appendChild(item);
+        });
+        gSideFoot.textContent = 'Average ke paas sabse zyada bheed, extremes par bahut kam!';
+        gExplain.textContent = 'Mean (\u03bc) center khiskata hai; Spread (\u03c3) kam karne par bell patli-unchi aur badhane par chaudi hoti hai.';
+      } else if (gPreset === 'blur') {
+        gSideTitle.textContent = '3\u00d73 Gaussian Blur Weights';
+        const grid = document.createElement('div');
+        grid.className = 'kernel-box';
+        [1, 2, 1, 2, 4, 2, 1, 2, 1].forEach((v) => {
+          const c = document.createElement('div');
+          c.className = 'k-cell';
+          if (v === 4) c.style.background = 'rgba(59, 130, 246, 0.35)';
+          else if (v === 2) c.style.background = 'rgba(59, 130, 246, 0.16)';
+          c.textContent = `${v}/16`;
+          grid.appendChild(c);
+        });
+        gSideBody.appendChild(grid);
+        gSideFoot.textContent = 'Center ko sabse zyada weight (4/16), bagal ko 2/16, corners ko 1/16!';
+        gExplain.textContent = 'Gaussian Blur mein bhi wahi Bell rule hai: center pixel sabse important, door ke pixels kam important.';
+      } else {
+        gSideTitle.textContent = 'VAE Latent Cloud';
+        const cv = document.createElement('canvas');
+        cv.width = 140;
+        cv.height = 115;
+        cv.className = 'main';
+        gSideBody.appendChild(cv);
+        const ctx = cv.getContext('2d');
+        const grad = ctx.createRadialGradient(70, 58, 3, 70, 58, 56);
+        grad.addColorStop(0, 'rgba(59,130,246,0.55)');
+        grad.addColorStop(1, 'rgba(59,130,246,0.04)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 140, 115);
+
+        let s = 17;
+        const rnd = () => {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return (s & 65535) / 65535;
+        };
+        ctx.fillStyle = '#facc15';
+        for (let i = 0; i < 32; i++) {
+          const dx = ((rnd() + rnd() + rnd()) / 3 - 0.5) * 110 * Math.min(1.3, gSigma);
+          const dy = ((rnd() + rnd() + rnd()) / 3 - 0.5) * 90 * Math.min(1.3, gSigma);
+          ctx.beginPath();
+          ctx.arc(70 + dx, 58 + dy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        gSideFoot.textContent = 'Saare points (0,0) ke paas ek smooth cloud mein jama rehte hain!';
+        gExplain.textContent = 'VAE latent space ko Gaussian banata hai taaki har point center ke paas smooth cloud mein rahe.';
+      }
+    }
+
+    function drawGaussTab() {
+      muVal.textContent = gMu.toFixed(1);
+      sigVal.textContent = gSigma.toFixed(1);
+      document.querySelectorAll('.g-pre-btn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.pre === gPreset)
+      );
+      drawBellCurve();
+      drawGaussSide();
+    }
+
+    muSlider.addEventListener('input', (e) => { gMu = parseFloat(e.target.value); drawGaussTab(); });
+    sigSlider.addEventListener('input', (e) => { gSigma = parseFloat(e.target.value); drawGaussTab(); });
+    document.querySelectorAll('.g-pre-btn').forEach((btn) =>
+      btn.addEventListener('click', () => { gPreset = btn.dataset.pre; drawGaussTab(); })
+    );
+
+    // ==================== ANIMATION LOOP ====================
+    setInterval(() => {
+      if (activeTab === 'edgeTab' && ePlaying) {
+        eX++;
+        if (eX >= E_OUT) {
+          eX = 0;
+          eY++;
+          if (eY >= E_OUT) eY = 0;
+        }
+        drawEdgeTab();
+      } else if (activeTab === 'blurTab' && bPlaying) {
+        const outDim = getBlurOutDim(B_MODES[bModeKey]);
+        bOutX++;
+        if (bOutX >= outDim) {
+          bOutX = 0;
+          bOutY++;
+          if (bOutY >= outDim) bOutY = 0;
+        }
+        drawBlurTab();
+      } else if (activeTab === 'vgTab' && vgMode === 'gan' && ganRunning) {
+        vgEpoch += 2;
+        if (vgEpoch >= 100) {
+          vgEpoch = 100;
+          ganRunning = false;
+          ganPlayBtn.textContent = 'Train';
+        }
+        epochSlider.value = vgEpoch;
+        drawVgTab();
+      }
+    }, 170);
+
+    // Initial render
+    updateEdgeButtons();
+    renderEdgeKernel();
+    drawEdgeTab();
+
+    updateBlurButtons();
+    renderBlurKernel();
+    drawBlurTab();
+
+    drawVgTab();
+    drawGaussTab();
+  </script>
+</body>
+</html>
