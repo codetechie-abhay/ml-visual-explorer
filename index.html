@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CNN Visual Explorer — Abhay Nautiyal</title>
+  <title>ML &amp; CNN Visual Explorer — Abhay Nautiyal</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -41,7 +41,7 @@
     }
     .container {
       width: 100%;
-      max-width: 880px;
+      max-width: 900px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -59,7 +59,6 @@
     h1 { margin: 0; font-size: 20px; font-weight: 700; }
     .sub { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
 
-    /* Main Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -89,7 +88,6 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* Controls */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -193,6 +191,8 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
     .green { color: var(--success); font-weight: 600; }
     .muted { color: var(--muted); }
+    .warn { color: var(--warning); font-weight: 600; }
+    .err { color: #ef4444; font-weight: 600; }
     .reason {
       font-size: 12px;
       color: var(--muted);
@@ -215,7 +215,6 @@
     }
     .pos { font-family: ui-monospace, monospace; color: var(--text); font-weight: 600; }
 
-    /* Notes styling */
     .notes-box {
       margin-top: 14px;
       padding: 14px 16px;
@@ -223,11 +222,11 @@
       border: 1px solid var(--border);
       background: var(--subcard);
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
     .notes-box strong { color: var(--text); }
     .notes-box ul { margin: 6px 0 0 18px; padding: 0; color: var(--muted); }
-    .notes-box li { margin-bottom: 5px; }
+    .notes-box li { margin-bottom: 6px; }
 
     .study-grid {
       display: grid;
@@ -245,11 +244,7 @@
       font-size: 13px;
       line-height: 1.6;
     }
-    .study-card h3 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      color: var(--text);
-    }
+    .study-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
     .study-card p { margin: 0 0 8px; color: var(--muted); }
     .study-card ul { margin: 0 0 0 18px; padding: 0; color: var(--muted); }
     .study-card li { margin-bottom: 4px; }
@@ -290,15 +285,6 @@
     .flow-step span { color: var(--muted); }
     .arrow { color: var(--primary); font-weight: 700; font-size: 16px; }
 
-    .footer {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .footer strong { color: var(--text); }
     .vg-flow {
       display: grid;
       grid-template-columns: 1fr auto 1.2fr auto 1fr;
@@ -326,8 +312,6 @@
       color: var(--primary);
       text-align: center;
     }
-    .warn { color: var(--warning); font-weight: 600; }
-    .err { color: #ef4444; font-weight: 600; }
     input[type="range"] { accent-color: var(--primary); cursor: pointer; }
     .gauss-layout {
       display: grid;
@@ -350,29 +334,123 @@
       background: var(--primary);
       border-radius: 999px;
     }
+    .lr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .lr-grid { grid-template-columns: 1fr; }
+    }
+    .math-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 14px;
+    }
+    @media (max-width: 720px) {
+      .math-strip { grid-template-columns: 1fr; }
+    }
+
+    /* Clean textbook-style math formulas & fractions */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .formula-grid { grid-template-columns: 1fr; }
+    }
+    .formula-card {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subcard);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .formula-card h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .eq {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 12px;
+      margin: 6px 0 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 2px;
+      font-size: 14px;
+    }
+    .frac .num {
+      padding: 0 4px 2px;
+      border-bottom: 1.5px solid var(--text);
+    }
+    .frac .den {
+      padding: 2px 4px 0;
+    }
+    .eq-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer strong { color: var(--text); }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <div>
-        <h1>CNN &amp; Generative Visual Explorer</h1>
-        <p class="sub">RGB Filters, Blurring, Dim. Reduction, CNN Notes, VAE / GAN &amp; Gaussian</p>
+        <h1>ML &amp; CNN Visual Explorer</h1>
+        <p class="sub">Interactive Visuals &amp; Notes: CNN Filters, Blurring, VAE / GAN, Gaussian, Linear Regression &amp; Gradient Descent</p>
       </div>
       <button id="themeBtn" class="ctrl">Light Mode</button>
     </div>
 
-    <!-- Top Navigation Tabs -->
+    <!-- Top Navigation Tabs (Proper Learning Order) -->
     <div class="tabs">
-      <button class="tab-btn active" data-tab="edgeTab">1. Edge &amp; Color Filters</button>
-      <button class="tab-btn" data-tab="blurTab">2. Blur &amp; Dimensionality Reduction</button>
-      <button class="tab-btn" data-tab="notesTab">3. Complete CNN Notes</button>
-      <button class="tab-btn" data-tab="vgTab">4. VAE &amp; GAN (Generative)</button>
+      <button class="tab-btn active" data-tab="lrTab">1. Linear Reg, GD &amp; Non-Linearity</button>
+      <button class="tab-btn" data-tab="edgeTab">2. Edge &amp; Color Filters</button>
+      <button class="tab-btn" data-tab="blurTab">3. Blur &amp; Dimensionality Reduction</button>
+      <button class="tab-btn" data-tab="notesTab">4. Complete CNN Notes</button>
       <button class="tab-btn" data-tab="gaussTab">5. Gaussian Explained</button>
+      <button class="tab-btn" data-tab="vgTab">6. VAE &amp; GAN (Generative)</button>
     </div>
 
-    <!-- ==================== TAB 1: EDGE & COLOR FILTERS ==================== -->
-    <div id="edgeTab" class="panel active">
+    <!-- ==================== TAB 2: EDGE & COLOR FILTERS ==================== -->
+    <div id="edgeTab" class="panel">
       <div class="controls">
         <div class="group">
           <span class="label">Image:</span>
@@ -414,7 +492,7 @@
         <div class="col">
           <div class="col-title">3. Output Feature Map (14&times;14)</div>
           <canvas id="eOutCanvas" class="main" width="192" height="192"></canvas>
-          <div class="reason">Bright = feature mila, Dark = flat area</div>
+          <div class="reason">Bright = feature detected, Dark = flat area</div>
         </div>
       </div>
 
@@ -426,9 +504,9 @@
       <div class="notes-box">
         <strong>Edge &amp; Color Filter Notes:</strong>
         <ul>
-          <li><strong>RGB Image:</strong> Computer ko image 3 number grids (<span class="code-pill">R, G, B</span>) ke roop mein dikhti hai (0–255).</li>
-          <li><strong>Edge kya hai?</strong> Jahan color/brightness achanak badle (e.g., neela aasmaan vs laal chhat). Wahan <span class="code-pill">-1</span> aur <span class="code-pill">+1</span> cancel nahi hote aur bada score aata hai.</li>
-          <li><strong>Weight Sharing:</strong> Yahi 9 weights poori image par slide karte hain — chahe image 16&times;16 ho ya 1000&times;1000!</li>
+          <li><strong>RGB Image:</strong> To a computer, a color image is a stack of 3 number grids (<span class="code-pill">R, G, B</span>), each holding values from 0 to 255.</li>
+          <li><strong>What is an Edge?</strong> A boundary where color or brightness changes sharply (for example, blue sky next to a red roof). There, <span class="code-pill">-1</span> and <span class="code-pill">+1</span> do not cancel out, producing a high output score.</li>
+          <li><strong>Weight Sharing:</strong> The exact same 9 filter weights slide across the entire image &mdash; whether the image is 16&times;16 or 1000&times;1000!</li>
         </ul>
       </div>
     </div>
@@ -483,10 +561,10 @@
       <div class="notes-box">
         <strong>Blurring &amp; Dimensionality Reduction Notes:</strong>
         <ul>
-          <li><strong>3&times;3 Blur Convolution:</strong> Sabhi weights positive hote hain (<span class="code-pill">1/9</span> ya Gaussian <span class="code-pill">1,2,4</span>) jo aas-paas ke pixels ka average lekar noise aur sharp edges smooth kar dete hain.</li>
-          <li><strong>No Padding (Valid Conv):</strong> Border par box fit nahi hota, isliye size thoda kam hota hai: <span class="code-pill">16&times;16 &rarr; 14&times;14</span> (Formula: <span class="code-pill">N - F + 1</span>).</li>
-          <li><strong>Stride = 2 (Asli Shrink):</strong> Filter 2-2 pixels jump kare toh blur ke saath size ekdum chhota ho jata hai: <span class="code-pill">16&times;16 &rarr; 7&times;7</span> (-81% pixels!).</li>
-          <li><strong>2&times;2 Pooling:</strong> 4 pixels ko 1 mein badalta hai (<span class="code-pill">16&times;16 &rarr; 8&times;8</span>). <em>Avg Pool</em> smooth karta hai, <em>Max Pool</em> sabse strong feature rakhta hai.</li>
+          <li><strong>3&times;3 Blur Convolution:</strong> All weights are positive (<span class="code-pill">1/9</span> or Gaussian <span class="code-pill">1, 2, 4</span>). Averaging neighboring pixels smooths out noise and sharp edges.</li>
+          <li><strong>No Padding (Valid Convolution):</strong> Without an extra zero-border, the filter stops before the edges, slightly reducing size: <span class="code-pill">16&times;16 &rarr; 14&times;14</span> (Formula: <span class="code-pill">N &minus; F + 1</span>).</li>
+          <li><strong>Stride = 2 (Downsampling):</strong> Jumping 2 pixels per step blurs and shrinks the image dramatically: <span class="code-pill">16&times;16 &rarr; 7&times;7</span> (&minus;81% pixels!).</li>
+          <li><strong>2&times;2 Pooling:</strong> Summarizes every 4 pixels into 1 (<span class="code-pill">16&times;16 &rarr; 8&times;8</span>). <em>Average Pooling</em> smooths values; <em>Max Pooling</em> keeps the strongest feature.</li>
         </ul>
       </div>
     </div>
@@ -495,58 +573,58 @@
     <div id="notesTab" class="panel">
       <div class="study-grid">
         <div class="study-card">
-          <h3>1. Normal ANN Fail Kyun Hota Hai?</h3>
-          <p>Normal Neural Network (ANN) poori image ko 1D line mein flatten karke har pixel ko har neuron se jodta hai.</p>
+          <h3>1. Why Standard ANNs Fail on Images</h3>
+          <p>A standard Artificial Neural Network (ANN) flattens the entire image into a 1D vector and connects every pixel to every neuron.</p>
           <ul>
-            <li>Chhoti image <span class="code-pill">28&times;28</span> = 784 inputs &rarr; 100 neurons = <strong>78,400 weights</strong> (theek hai).</li>
-            <li>Real image (<span class="code-pill">1000&times;1000</span>) = 1 Million inputs &rarr; 100 neurons = <strong>100 Million weights</strong> sirf 1st layer mein!</li>
-            <li>Isse GPU slow hota hai, <strong>Overfitting</strong> hoti hai, aur 2D shape toot jata hai.</li>
+            <li>Small image <span class="code-pill">28&times;28</span> = 784 inputs &rarr; 100 neurons = <strong>78,400 weights</strong> (manageable).</li>
+            <li>High-res image (<span class="code-pill">1000&times;1000</span>) = 1 Million inputs &rarr; 100 neurons = <strong>100 Million weights</strong> in layer 1 alone!</li>
+            <li>This makes training too slow, causes severe <strong>overfitting</strong>, and destroys 2D spatial structure.</li>
           </ul>
         </div>
 
         <div class="study-card">
-          <h3>2. CNN Ye Problem Kaise Solve Karta Hai?</h3>
-          <p>CNN 2 smart ideas par kaam karta hai:</p>
+          <h3>2. How CNNs Solve This Problem</h3>
+          <p>CNNs use two clever ideas to keep weights small and preserve 2D structure:</p>
           <ul>
-            <li><strong>Local Connectivity:</strong> Ek neuron poore 10 lakh pixels ke bajaye sirf ek chhota <span class="code-pill">3&times;3</span> patch dekhta hai.</li>
-            <li><strong>Weight Sharing:</strong> Wahi ek <span class="code-pill">3&times;3</span> filter poori image par slide hota hai.</li>
-            <li>100 filters lagane par bhi total weights sirf <span class="code-pill">3&times;3&times;100 = 900</span> (100 Million ke mukable!).</li>
+            <li><strong>Local Connectivity:</strong> Each neuron looks only at a small local patch (e.g., <span class="code-pill">3&times;3</span>) instead of all 1 million pixels.</li>
+            <li><strong>Weight Sharing:</strong> The same <span class="code-pill">3&times;3</span> filter slides across the entire image.</li>
+            <li>Even with 100 filters, total weights are only <span class="code-pill">3&times;3&times;100 = 900</span> (instead of 100 Million!).</li>
           </ul>
         </div>
 
         <div class="study-card">
           <h3>3. Padding, Stride &amp; Pooling</h3>
           <ul>
-            <li><strong>Padding (Same):</strong> Border par extra <span class="code-pill">0</span> lagana taaki output size same rahe (<span class="code-pill">16&times;16 &rarr; 16&times;16</span>).</li>
-            <li><strong>Stride = 2:</strong> Filter 1 ke bajaye 2 pixels jump karta hai &rarr; size half ke kareeb (<span class="code-pill">16&times;16 &rarr; 7&times;7</span>).</li>
-            <li><strong>Pooling (<span class="code-pill">2&times;2</span>):</strong> Dimensionality reduction ke liye size half karta hai (<span class="code-pill">16&times;16 &rarr; 8&times;8</span>) taaki aage computation fast ho.</li>
+            <li><strong>Padding (Same):</strong> Adding a border of zeros (<span class="code-pill">0</span>) around the image so the output keeps the same size (<span class="code-pill">16&times;16 &rarr; 16&times;16</span>).</li>
+            <li><strong>Stride = 2:</strong> Moving the filter 2 pixels at a time shrinks dimensions roughly in half (<span class="code-pill">16&times;16 &rarr; 7&times;7</span>).</li>
+            <li><strong>Pooling (<span class="code-pill">2&times;2</span>):</strong> Reduces spatial dimensions by half (<span class="code-pill">16&times;16 &rarr; 8&times;8</span>) to speed up computation and prevent overfitting.</li>
           </ul>
         </div>
 
         <div class="study-card">
           <h3>4. Famous CNN Architectures</h3>
           <ul>
-            <li><strong>LeNet-5:</strong> Pehla famous CNN (handwritten digits ke liye).</li>
-            <li><strong>AlexNet:</strong> Real high-res images par Deep Learning revolution laayi.</li>
-            <li><strong>VGG-16:</strong> Simple <span class="code-pill">3&times;3</span> filters stack karke deep network.</li>
-            <li><strong>ResNet:</strong> Skip connections ke saath 50–152+ layers deep.</li>
-            <li><strong>YOLO / MobileNet:</strong> Fast &amp; lightweight &mdash; <strong>UGV &amp; Robotics</strong> mein real-time camera detection ke liye best!</li>
+            <li><strong>LeNet-5:</strong> Pioneering CNN designed for handwritten digit recognition.</li>
+            <li><strong>AlexNet:</strong> Sparked the deep learning revolution on large high-res image datasets (ImageNet).</li>
+            <li><strong>VGG-16:</strong> Clean deep architecture stacking repeated <span class="code-pill">3&times;3</span> convolutions.</li>
+            <li><strong>ResNet:</strong> Introduced skip connections, enabling 50&ndash;152+ layer networks.</li>
+            <li><strong>YOLO / MobileNet:</strong> Fast &amp; lightweight &mdash; ideal for real-time <strong>UGV &amp; Robotics</strong> vision!</li>
           </ul>
         </div>
       </div>
 
       <div class="pipeline">
-        <h3>5. Poora CNN Kaise Sochta Hai? (Step-by-Step Pipeline)</h3>
+        <h3>5. End-to-End CNN Pipeline</h3>
         <div class="flow">
           <div class="flow-step"><b>Input RGB</b><span>1000&times;1000&times;3<br>Raw Pixels</span></div>
           <span class="arrow">&rarr;</span>
-          <div class="flow-step"><b>Conv Layer 1</b><span>Edges &amp; Colors<br>pakadta hai</span></div>
+          <div class="flow-step"><b>Conv Layer 1</b><span>Detects Edges<br>&amp; Colors</span></div>
           <span class="arrow">&rarr;</span>
-          <div class="flow-step"><b>Pooling / Stride</b><span>Size chhota karta hai<br>(Dim. Reduction)</span></div>
+          <div class="flow-step"><b>Pooling / Stride</b><span>Shrinks Size<br>(Dim. Reduction)</span></div>
           <span class="arrow">&rarr;</span>
-          <div class="flow-step"><b>Deeper Conv</b><span>Wheels, Doors, Eyes<br>jaise Shapes</span></div>
+          <div class="flow-step"><b>Deeper Conv</b><span>Learns Wheels,<br>Doors &amp; Shapes</span></div>
           <span class="arrow">&rarr;</span>
-          <div class="flow-step"><b>Flatten + Dense</b><span>Chhota vector &rarr;<br>"Car / House / Sign"</span></div>
+          <div class="flow-step"><b>Flatten + Dense</b><span>Compact Vector &rarr;<br>"Car / House / Sign"</span></div>
         </div>
       </div>
     </div>
@@ -557,7 +635,7 @@
         <div class="group">
           <span class="label">Model:</span>
           <button id="vgVaeBtn" class="ctrl active">1. VAE (Latent Space)</button>
-          <button id="vgGanBtn" class="ctrl">2. GAN (Chor vs Police)</button>
+          <button id="vgGanBtn" class="ctrl">2. GAN (Generator vs Discriminator)</button>
         </div>
         <div id="vgVaeCtrl" class="group">
           <span class="label">Smile (z1):</span>
@@ -578,7 +656,7 @@
         <div class="vg-card">
           <div class="col-title">1. Real Input</div>
           <canvas id="vaeInCanvas" class="main" width="110" height="110"></canvas>
-          <div class="muted" style="font-size:12px">Encoder isse compress karta hai</div>
+          <div class="muted" style="font-size:12px">Encoder compresses input</div>
         </div>
         <div class="vg-arrow">&rarr;</div>
         <div class="vg-card">
@@ -599,13 +677,13 @@
         <div class="vg-card">
           <div class="col-title">1. Random Noise (z)</div>
           <canvas id="noiseCanvas" class="main" width="110" height="110"></canvas>
-          <div class="muted" style="font-size:12px">Generator ka input</div>
+          <div class="muted" style="font-size:12px">Generator input</div>
         </div>
         <div class="vg-arrow">&rarr;</div>
         <div class="vg-card">
           <div class="col-title">2. Generator (Fake)</div>
           <canvas id="fakeCanvas" class="main" width="110" height="110"></canvas>
-          <div id="genQuality" class="err" style="font-size:12px">Bekar / Noisy Fake</div>
+          <div id="genQuality" class="err" style="font-size:12px">Noisy Fake</div>
         </div>
         <div class="vg-arrow">vs</div>
         <div class="vg-card">
@@ -620,11 +698,11 @@
       </div>
 
       <div class="notes-box">
-        <strong>VAE &amp; GAN Notes (CNN se aage Generative AI):</strong>
+        <strong>VAE &amp; GAN Notes (Generative AI):</strong>
         <ul>
-          <li><strong>CNN vs Generative Models:</strong> CNN image dekh kar <em>label</em> batata hai (<span class="code-pill">Image &rarr; "Car"</span>), jabki VAE aur GAN numbers/noise se <strong>nayi images banate hain</strong> (<span class="code-pill">z &rarr; New Image</span>).</li>
-          <li><strong>VAE (Variational Autoencoder):</strong> <em>Encoder</em> image ko smooth Gaussian Latent Space (<span class="code-pill">KL Loss</span>) mein daalta hai aur <em>Decoder</em> beech ke kisi bhi point se nayi image bana deta hai. Training stable hoti hai, par output thoda soft/blurry ho sakta hai.</li>
-          <li><strong>GAN (Chor vs Police Game):</strong> <em>Generator</em> random noise se fake image banata hai aur <em>Discriminator</em> real vs fake pakadta hai. Dono ki ladai se Generator bahut <strong>sharp &amp; realistic</strong> images banana seekh jata hai!</li>
+          <li><strong>CNN vs Generative Models:</strong> A CNN predicts a <em>label</em> from an image (<span class="code-pill">Image &rarr; "Car"</span>), whereas VAEs and GANs <strong>generate new images</strong> from numbers or noise (<span class="code-pill">z &rarr; New Image</span>).</li>
+          <li><strong>VAE (Variational Autoencoder):</strong> The <em>Encoder</em> maps images into a smooth Gaussian latent space (using <span class="code-pill">KL Divergence Loss</span>), and the <em>Decoder</em> reconstructs new variations from any point inside it. Training is stable, though outputs can be slightly soft/blurry.</li>
+          <li><strong>GAN (Adversarial Game):</strong> The <em>Generator</em> creates fake images from noise while the <em>Discriminator</em> tries to tell real from fake. Competing against each other forces the Generator to produce <strong>sharp, realistic</strong> images.</li>
         </ul>
       </div>
     </div>
@@ -665,11 +743,158 @@
       </div>
 
       <div class="notes-box">
-        <strong>Gaussian Notes (Ek Hi Rule Har Jagah):</strong>
+        <strong>Gaussian Distribution Notes (One Core Idea Everywhere):</strong>
         <ul>
-          <li><strong>Simple Matlab:</strong> <em>"Beech (Average) ke paas sabse zyada, aur dono kinaron par jaane par dheere-dheere kam!"</em> Shape ghanti jaisa hota hai, isliye isse <strong>Bell Curve</strong> ya <strong>Normal Distribution</strong> bhi kehte hain.</li>
-          <li><strong>Sirf 2 Buttons:</strong> <span class="code-pill">Mean (&mu;)</span> bell ka center left/right khiskata hai, aur <span class="code-pill">Std Dev (&sigma;)</span> bell ko patla-uncha ya chauda-chapta banata hai. Lagbhag <strong>68% data</strong> hamesha <span class="code-pill">&mu; &plusmn; &sigma;</span> zone mein hota hai.</li>
-          <li><strong>3 Jagah Use:</strong> <em>Gaussian Blur</em> (center pixel ko sabse zyada weight 4, corners ko 1), <em>VAE Latent Space</em> (points center ke paas smooth cloud mein), aur <em>LiDAR/Sensor Noise</em> (chhoti galti aksar, badi galti kabhi-kabhi).</li>
+          <li><strong>Core Intuition:</strong> <em>"Most values cluster near the center (average), and fewer values appear as you move farther away toward either edge."</em> Its bell-like shape is why it is also called the <strong>Bell Curve</strong> or <strong>Normal Distribution</strong>.</li>
+          <li><strong>Only 2 Parameters:</strong> <span class="code-pill">Mean (&mu;)</span> shifts the center left or right, and <span class="code-pill">Standard Deviation (&sigma;)</span> controls the spread (narrow &amp; tall vs. wide &amp; flat). About <strong>68% of all data</strong> falls within <span class="code-pill">&mu; &plusmn; &sigma;</span>.</li>
+          <li><strong>3 Common Uses:</strong> <em>Gaussian Blur</em> (highest weight 4 at center, lower weights 2 and 1 at edges), <em>VAE Latent Space</em> (points stay packed in a smooth cloud near 0), and <em>Sensor/LiDAR Noise</em> (small errors happen often, huge errors are rare).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: LINEAR REG, GRADIENT DESCENT & NON-LINEARITY ==================== -->
+    <div id="lrTab" class="panel active">
+      <div class="controls">
+        <div class="group">
+          <span class="label">w (Weight):</span>
+          <input id="lrWSlider" type="range" min="-1" max="4" step="0.05" value="0.4" style="width:82px" />
+          <span id="lrWVal" class="mono" style="font-size:12px;width:36px">0.40</span>
+          <span class="label" style="margin-left:4px">b (Bias):</span>
+          <input id="lrBSlider" type="range" min="-3" max="6" step="0.05" value="0.5" style="width:82px" />
+          <span id="lrBVal" class="mono" style="font-size:12px;width:36px">0.50</span>
+          <span class="label" style="margin-left:4px">&alpha; (Learning Rate):</span>
+          <input id="lrASlider" type="range" min="0.005" max="0.065" step="0.005" value="0.025" style="width:76px" />
+          <span id="lrAVal" class="mono" style="font-size:12px;width:40px">0.025</span>
+        </div>
+        <div class="group">
+          <button id="lrStepBtn" class="ctrl">Step 1 GD</button>
+          <button id="lrTrainBtn" class="ctrl primary">Auto Train</button>
+          <button id="lrResetBtn" class="ctrl">Random (w, b)</button>
+        </div>
+      </div>
+
+      <!-- Top 2 Graphs: Prediction Line + Loss Curve -->
+      <div class="lr-grid">
+        <div class="vg-card" style="padding:10px">
+          <div class="col-title">1. Linear Regression: x = YOE &rarr; &#375; = w&middot;x + b</div>
+          <canvas id="lrDataCanvas" width="390" height="215" style="width:100%;height:auto;border-radius:8px"></canvas>
+          <div class="muted" style="font-size:11px">Blue dots = True Salary (y) | Yellow line = Prediction (&#375;) | Red lines = Error (y &minus; &#375;)</div>
+        </div>
+
+        <div class="vg-card" style="padding:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+            <span class="col-title">2. Cost Curve: MSE vs |y &minus; &#375;|</span>
+            <button id="lrMaeToggle" class="ctrl" style="padding:2px 8px;font-size:11px">Show |y &minus; &#375;| Corner</button>
+          </div>
+          <canvas id="lrLossCanvas" width="390" height="215" style="width:100%;height:auto;border-radius:8px"></canvas>
+          <div class="muted" style="font-size:11px">Smooth U-shape (MSE) = easy derivative | Yellow ball rolls downhill via Gradient Descent</div>
+        </div>
+      </div>
+
+      <!-- Live Gradient Descent & Chain Rule Readout -->
+      <div id="lrMathStrip" class="math-strip"></div>
+
+      <!-- Clear Textbook-Style Formula Breakdown -->
+      <div class="formula-grid">
+        <div class="formula-card">
+          <h4>A. Prediction &amp; Cost Function (MSE)</h4>
+          <div class="eq">
+            <span>&#375; = w&middot;x + b</span>
+            <span style="margin:0 10px;color:var(--muted)">|</span>
+            <span>C =</span>
+            <span class="frac"><span class="num">1</span><span class="den">n</span></span>
+            <span>&sum; (y &minus; &#375;)<sup>2</sup></span>
+          </div>
+          <p class="eq-note">
+            Start with random <strong>w</strong> and <strong>b</strong>. Here <strong>x</strong> = Years of Experience (YOE), <strong>y</strong> = true salary, and <strong>&#375;</strong> = predicted salary.
+            Our goal is to minimize Cost <strong>C</strong> so <strong>&#375;</strong> gets as close as possible to <strong>y</strong>.
+            We square the error instead of using <strong>|y &minus; &#375;|</strong> because absolute value has a sharp V-corner at zero where differentiation is not smooth.
+          </p>
+        </div>
+
+        <div class="formula-card">
+          <h4>B. Chain Rule for Gradients</h4>
+          <div class="eq">
+            <span class="frac"><span class="num">&part;C</span><span class="den">&part;w</span></span>
+            <span>=</span>
+            <span class="frac"><span class="num">&part;C</span><span class="den">&part;&#375;</span></span>
+            <span>&middot;</span>
+            <span class="frac"><span class="num">&part;&#375;</span><span class="den">&part;w</span></span>
+            <span>= &minus;2(y &minus; &#375;) &middot; x</span>
+          </div>
+          <p class="eq-note">
+            Since <strong>y</strong> is constant and <strong>&#375;</strong> varies, differentiating <strong>C = (y &minus; &#375;)<sup>2</sup></strong> with respect to <strong>&#375;</strong> gives <strong>&minus;2(y &minus; &#375;)</strong>.
+            And since <strong>&#375; = wx + b</strong>, we get <strong>&part;&#375;/&part;w = x</strong> and <strong>&part;&#375;/&part;b = 1</strong>, so <strong>&part;C/&part;b = &minus;2(y &minus; &#375;)</strong>.
+            This tells us how much Cost <strong>C</strong> changes when we nudge <strong>w</strong> or <strong>b</strong>.
+          </p>
+        </div>
+
+        <div class="formula-card">
+          <h4>C. Gradient Descent Update Rule</h4>
+          <div class="eq">
+            <span>w<sub>new</sub> = w<sub>old</sub> &minus; &alpha; &middot;</span>
+            <span class="frac"><span class="num">&part;C</span><span class="den">&part;w</span></span>
+            <span style="margin:0 8px;color:var(--muted)">,</span>
+            <span>b<sub>new</sub> = b<sub>old</sub> &minus; &alpha; &middot;</span>
+            <span class="frac"><span class="num">&part;C</span><span class="den">&part;b</span></span>
+          </div>
+          <p class="eq-note">
+            Here <strong>&alpha;</strong> (alpha / Learning Rate) is a small positive hyperparameter that controls how big a step <strong>w</strong> and <strong>b</strong> take downhill on every iteration. Too large overshoots the minimum; too small learns very slowly.
+          </p>
+        </div>
+
+        <div class="formula-card">
+          <h4>D. Why Non-Linearity Matters (2-Layer Proof)</h4>
+          <div class="eq" style="font-size:14px;flex-direction:column;align-items:flex-start;gap:4px">
+            <div>Layer 1: &nbsp;h = w<sub>1</sub>x + b<sub>1</sub> &nbsp;&nbsp;&rarr;&nbsp;&nbsp; Layer 2: &nbsp;&#375; = w<sub>2</sub>h + b<sub>2</sub></div>
+            <div>Substitute h: &nbsp;&#375; = w<sub>2</sub>(w<sub>1</sub>x + b<sub>1</sub>) + b<sub>2</sub> = (w<sub>2</sub>w<sub>1</sub>)x + (w<sub>2</sub>b<sub>1</sub> + b<sub>2</sub>) = <strong>W&middot;x + B</strong></div>
+          </div>
+          <p class="eq-note">
+            Notice that <strong>W&middot;x + B</strong> simplifies right back to <strong>Linear Regression</strong> (a single straight line)! Even 2, 10, or 100 linear layers collapse into one line.
+            Real-world data like <strong>y = 5x<sup>2</sup></strong> (x = 1, 2, 3, 4, 5 &rarr; y = 5, 20, 45, 80, 125) is curved, so we need an <strong>Activation Function</strong> (like ReLU or Sigmoid) to bend the line!
+          </p>
+        </div>
+      </div>
+
+      <!-- Section B: Non-Linearity Interactive Diagram -->
+      <div class="pipeline" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <h3 style="margin:0">3. Non-Linearity Example: Fitting y = 5x&sup2; (x = 1..5 &rarr; y = 5, 20, 45, 80, 125)</h3>
+          <div class="group">
+            <button id="nlOffBtn" class="ctrl active">Without Activation (Linear = Straight Line)</button>
+            <button id="nlOnBtn" class="ctrl">With Activation (ReLU Bends to Fit 5x&sup2;)</button>
+          </div>
+        </div>
+        <div class="lr-grid" style="align-items:center">
+          <canvas id="nlCanvas" width="390" height="190" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--border);background:var(--card)"></canvas>
+          <div id="nlExplain" style="font-size:13px;line-height:1.6;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <!-- Section C: Neural Network Training Flowchart -->
+      <div class="pipeline">
+        <h3>4. How a Neural Network Trains (5-Step Loop)</h3>
+        <div class="flow">
+          <div class="flow-step"><b>1. Initialize</b><span>Set random w &amp; b</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>2. Forward Pass</b><span>Input &rarr; Output<br>&#375; = w&middot;x + b</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>3. Compute Loss</b><span>MSE = (y &minus; &#375;)&sup2;<br>Measure error</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>4. Chain Rule</b><span>Compute &part;C/&part;w<br>and &part;C/&part;b</span></div>
+          <span class="arrow">&rarr;</span>
+          <div class="flow-step"><b>5. Update &amp; Repeat</b><span>w = w &minus; &alpha;(&part;C/&part;w)<br>until Loss is minimal</span></div>
+        </div>
+      </div>
+
+      <!-- Summary Notes -->
+      <div class="notes-box">
+        <strong>Key Takeaways (Neural Networks &amp; Optimization):</strong>
+        <ul>
+          <li><strong>Weights Represent Importance:</strong> Connections in a neural network that matter more learn larger weights (<strong>w</strong>). The primary goal of training is to discover the optimal weights and biases.</li>
+          <li><strong>Why MSE over Absolute Value?</strong> Squaring the error produces a smooth parabola with a well-defined derivative everywhere, whereas <strong>|y &minus; &#375;|</strong> has a sharp kink at zero.</li>
+          <li><strong>Chain Rule Intuition:</strong> The partial derivative <strong>&part;C/&part;w = (&part;C/&part;&#375;) &middot; (&part;&#375;/&part;w)</strong> answers: <em>"If I tweak weight w slightly, how much does the total Cost C change?"</em></li>
+          <li><strong>Non-Linearity is Essential:</strong> Without activation functions, stacking 10 or 100 linear layers still behaves like 1 linear layer and cannot learn complex patterns.</li>
         </ul>
       </div>
     </div>
@@ -739,7 +964,7 @@
     const IMAGES = buildImages();
 
     // ==================== TAB NAVIGATION ====================
-    let activeTab = 'edgeTab';
+    let activeTab = 'lrTab';
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
@@ -756,6 +981,7 @@
       document.body.classList.toggle('light');
       e.target.textContent = document.body.classList.contains('light') ? 'Dark Mode' : 'Light Mode';
       drawGaussTab();
+      drawLrTab();
     });
 
     // ==================== TAB 1: EDGE LOGIC ====================
@@ -764,22 +990,22 @@
       vert: {
         k: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]],
         mode: 'edge',
-        desc: 'Left minus Right: khadi (vertical) boundary pakadta hai!',
+        desc: 'Left minus Right: detects vertical boundaries where brightness changes!',
       },
       horiz: {
         k: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]],
         mode: 'edge',
-        desc: 'Top minus Bottom: leti hui (horizontal) boundary pakadta hai!',
+        desc: 'Top minus Bottom: detects horizontal boundaries across rows!',
       },
       all: {
         k: [[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]],
         mode: 'edge',
-        desc: 'Center ko aas-paas se compare karke poori outline nikalta hai!',
+        desc: 'Compares center pixel to its 8 neighbors to highlight the full outline!',
       },
       red: {
         k: [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
         mode: 'red',
-        desc: 'RGB mein jahan Red zyada aur Green/Blue kam ho, wahan glow karta hai!',
+        desc: 'Highlights regions where Red is strong and Green/Blue are low!',
       },
     };
 
@@ -909,12 +1135,12 @@
       eExplain.textContent = flt.desc;
       if (flt.mode === 'red') {
         eReason.textContent =
-          activeScore > 80 ? 'Yahan Red channel strong hai -> High score!' : 'Yahan Red kam hai -> Low score.';
+          activeScore > 80 ? 'Strong Red channel here -> High score!' : 'Low Red channel here -> Low score.';
       } else {
         eReason.textContent =
           activeScore > 75
-            ? 'Pixels mein bada color/brightness badlav -> Edge mila!'
-            : 'Is 3x3 box mein pixels lagbhag same hain -> No edge.';
+            ? 'Sharp brightness change in this 3x3 patch -> Edge detected!'
+            : 'Pixels are nearly uniform in this 3x3 patch -> No edge.';
       }
     }
 
@@ -964,7 +1190,7 @@
         weights: [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
         labels: [['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9']],
         div: 9,
-        desc: 'Har 3\u00d73 box ka average -> noise smooth (blur), size 16\u00d716 \u2192 14\u00d714!',
+        desc: 'Averages each 3\u00d73 neighborhood to smooth noise (size 16\u00d716 \u2192 14\u00d714).',
       },
       gauss_s1: {
         title: '2. 3\u00d73 Gaussian Blur (Stride 1)',
@@ -974,7 +1200,7 @@
         weights: [[1, 2, 1], [2, 4, 2], [1, 2, 1]],
         labels: [['1/16', '2/16', '1/16'], ['2/16', '4/16', '2/16'], ['1/16', '2/16', '1/16']],
         div: 16,
-        desc: 'Center ko zyada weight (4/16) -> natural blur, sharp noise gayab!',
+        desc: 'Gives higher weight (4/16) to the center pixel for a smooth natural blur.',
       },
       blur_s2: {
         title: '2. 3\u00d73 Blur + Stride 2',
@@ -984,7 +1210,7 @@
         weights: [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
         labels: [['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9'], ['1/9', '1/9', '1/9']],
         div: 9,
-        desc: 'Filter 2-2 pixels jump karta hai \u2192 Blur + Bada Dimensionality Reduction (16\u00d716 \u2192 7\u00d77)!',
+        desc: 'Jumps 2 pixels per step -> Blurs AND shrinks size (16\u00d716 \u2192 7\u00d77, -81% pixels)!',
       },
       avg_pool: {
         title: '2. 2\u00d72 Avg Pooling (Stride 2)',
@@ -994,7 +1220,7 @@
         weights: [[1, 1], [1, 1]],
         labels: [['1/4', '1/4'], ['1/4', '1/4']],
         div: 4,
-        desc: '2\u00d72 pixels ka average lekar 1 pixel \u2192 Size seedha aadha (16\u00d716 \u2192 8\u00d78)!',
+        desc: 'Averages each 2\u00d72 block into 1 pixel -> Halves width and height (16\u00d716 \u2192 8\u00d78).',
       },
       max_pool: {
         title: '2. 2\u00d72 Max Pooling (Stride 2)',
@@ -1004,7 +1230,7 @@
         weights: [[1, 1], [1, 1]],
         labels: [['MAX', 'MAX'], ['MAX', 'MAX']],
         div: 1,
-        desc: '2\u00d72 block mein se sabse strong/bright pixel chunta hai \u2192 Size aadha (16\u00d716 \u2192 8\u00d78)!',
+        desc: 'Picks the strongest pixel in each 2\u00d72 block -> Halves dimensions (16\u00d716 \u2192 8\u00d78).',
       },
     };
 
@@ -1337,7 +1563,7 @@
         document.getElementById('vaeMood').textContent =
           z1 > 0.65 ? 'Happy Face!' : z1 < 0.35 ? 'Sad Face!' : 'Neutral Face';
         vgExplain.textContent =
-          'VAE: Latent Space cloud mein click ya sliders move karo — Decoder har point se nayi smooth image banata hai!';
+          'VAE: Click inside the Latent Space cloud or move sliders — the Decoder generates a smooth new image from every point!';
       } else {
         drawNoiseBox(document.getElementById('noiseCanvas'));
         const noiseAmt = Math.max(0, 1 - vgEpoch / 90);
@@ -1349,20 +1575,20 @@
         const genQ = document.getElementById('genQuality');
         const dScore = document.getElementById('discScore');
         if (vgEpoch < 30) {
-          genQ.textContent = 'Bekar / Noisy Fake';
+          genQ.textContent = 'Noisy Fake';
           genQ.className = 'err';
           dScore.textContent = `Fake caught! (${100 - fakeProb}% sure fake)`;
         } else if (vgEpoch < 75) {
-          genQ.textContent = 'Seekh raha hai...';
+          genQ.textContent = 'Improving...';
           genQ.className = 'warn';
-          dScore.textContent = `Judge confused (${fakeProb}% real lag raha)`;
+          dScore.textContent = `Judge uncertain (${fakeProb}% looks real)`;
         } else {
-          genQ.textContent = 'Bilkul Real Jaisa!';
+          genQ.textContent = 'Looks Realistic!';
           genQ.className = 'green';
-          dScore.textContent = '50/50! Judge bhi confuse';
+          dScore.textContent = '50/50! Judge fooled';
         }
         vgExplain.textContent =
-          'GAN: Generator (nakli banane wala) aur Discriminator (police) lad kar ek doosre ko smart banate hain!';
+          'GAN: The Generator (forger) and Discriminator (judge) compete and push each other to improve!';
       }
     }
 
@@ -1490,7 +1716,7 @@
 
       ctx.fillStyle = mutedCol;
       ctx.font = '11px sans-serif';
-      ctx.fillText('Blue area = 68% values (\u03bc \u00b1 \u03c3)', w / 2, padT + 10);
+      ctx.fillText('Shaded area = 68% of values (\u03bc \u00b1 \u03c3)', w / 2, padT + 10);
     }
 
     function drawGaussSide() {
@@ -1498,9 +1724,9 @@
       if (gPreset === 'bell') {
         gSideTitle.textContent = 'Real-Life Example (Marks / Height)';
         [
-          ['Bahut Kam (Left)', 12, 'Kam log'],
-          ['Average ke Paas', 88, 'Sabse Zyada'],
-          ['Bahut Kam (Right)', 12, 'Kam log'],
+          ['Very Low (Left Tail)', 12, 'Few people'],
+          ['Near Average (Center)', 88, 'Most people'],
+          ['Very High (Right Tail)', 12, 'Few people'],
         ].forEach(([lbl, pct, tag]) => {
           const item = document.createElement('div');
           item.style.width = '100%';
@@ -1511,8 +1737,8 @@
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
           gSideBody.appendChild(item);
         });
-        gSideFoot.textContent = 'Average ke paas sabse zyada bheed, extremes par bahut kam!';
-        gExplain.textContent = 'Mean (\u03bc) center khiskata hai; Spread (\u03c3) kam karne par bell patli-unchi aur badhane par chaudi hoti hai.';
+        gSideFoot.textContent = 'Most values cluster near the average; extreme outliers are rare!';
+        gExplain.textContent = 'Mean (\u03bc) shifts the center; smaller Spread (\u03c3) makes the bell tall and narrow, larger \u03c3 makes it wide and flat.';
       } else if (gPreset === 'blur') {
         gSideTitle.textContent = '3\u00d73 Gaussian Blur Weights';
         const grid = document.createElement('div');
@@ -1526,8 +1752,8 @@
           grid.appendChild(c);
         });
         gSideBody.appendChild(grid);
-        gSideFoot.textContent = 'Center ko sabse zyada weight (4/16), bagal ko 2/16, corners ko 1/16!';
-        gExplain.textContent = 'Gaussian Blur mein bhi wahi Bell rule hai: center pixel sabse important, door ke pixels kam important.';
+        gSideFoot.textContent = 'Highest weight (4/16) at center, 2/16 on sides, 1/16 at corners!';
+        gExplain.textContent = 'Gaussian Blur follows the exact same Bell rule: center pixel counts most, distant pixels count less.';
       } else {
         gSideTitle.textContent = 'VAE Latent Cloud';
         const cv = document.createElement('canvas');
@@ -1555,8 +1781,8 @@
           ctx.arc(70 + dx, 58 + dy, 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
-        gSideFoot.textContent = 'Saare points (0,0) ke paas ek smooth cloud mein jama rehte hain!';
-        gExplain.textContent = 'VAE latent space ko Gaussian banata hai taaki har point center ke paas smooth cloud mein rahe.';
+        gSideFoot.textContent = 'Points stay packed inside a smooth cloud around (0, 0)!';
+        gExplain.textContent = 'VAEs shape the latent space into a Gaussian distribution so nearby points decode smoothly.';
       }
     }
 
@@ -1575,6 +1801,341 @@
     document.querySelectorAll('.g-pre-btn').forEach((btn) =>
       btn.addEventListener('click', () => { gPreset = btn.dataset.pre; drawGaussTab(); })
     );
+
+    // ==================== TAB 6: LINEAR REG, GD & NON-LINEARITY ====================
+    const LR_DATA = [
+      { x: 1, y: 3.0 },
+      { x: 2, y: 4.6 },
+      { x: 3, y: 6.1 },
+      { x: 4, y: 8.0 },
+      { x: 5, y: 9.7 },
+      { x: 6, y: 11.4 },
+    ];
+    let lrW = 0.4;
+    let lrB = 0.5;
+    let lrAlpha = 0.025;
+    let lrShowMae = false;
+    let lrTraining = false;
+    let lrEpoch = 0;
+    let nlUseAct = false;
+
+    const lrWSlider = document.getElementById('lrWSlider');
+    const lrBSlider = document.getElementById('lrBSlider');
+    const lrASlider = document.getElementById('lrASlider');
+    const lrWVal = document.getElementById('lrWVal');
+    const lrBVal = document.getElementById('lrBVal');
+    const lrAVal = document.getElementById('lrAVal');
+    const lrTrainBtn = document.getElementById('lrTrainBtn');
+    const lrMaeToggle = document.getElementById('lrMaeToggle');
+    const lrDataCanvas = document.getElementById('lrDataCanvas');
+    const lrLossCanvas = document.getElementById('lrLossCanvas');
+    const lrMathStrip = document.getElementById('lrMathStrip');
+    const nlCanvas = document.getElementById('nlCanvas');
+    const nlExplain = document.getElementById('nlExplain');
+    const nlOffBtn = document.getElementById('nlOffBtn');
+    const nlOnBtn = document.getElementById('nlOnBtn');
+
+    function calcLrStats(w, b) {
+      const n = LR_DATA.length;
+      let mse = 0, mae = 0, dW = 0, dB = 0;
+      for (const pt of LR_DATA) {
+        const yHat = w * pt.x + b;
+        const diff = pt.y - yHat;
+        mse += diff * diff;
+        mae += Math.abs(diff);
+        dW += -2 * diff * pt.x;
+        dB += -2 * diff;
+      }
+      return {
+        mse: mse / n,
+        mae: mae / n,
+        dW: dW / n,
+        dB: dB / n,
+      };
+    }
+
+    function stepLrGd() {
+      const st = calcLrStats(lrW, lrB);
+      lrW = Math.max(-1, Math.min(4, lrW - lrAlpha * st.dW));
+      lrB = Math.max(-3, Math.min(6, lrB - lrAlpha * st.dB));
+      lrEpoch++;
+      lrWSlider.value = lrW.toFixed(2);
+      lrBSlider.value = lrB.toFixed(2);
+      drawLrTab();
+    }
+
+    function drawLrDataPlot() {
+      const ctx = lrDataCanvas.getContext('2d');
+      const W = lrDataCanvas.width, H = lrDataCanvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const textCol = cs.getPropertyValue('--text').trim() || '#f1f5f9';
+      const mutedCol = cs.getPropertyValue('--muted').trim() || '#94a3b8';
+      const primaryCol = cs.getPropertyValue('--primary').trim() || '#3b82f6';
+      const borderCol = cs.getPropertyValue('--border').trim() || '#334155';
+
+      ctx.clearRect(0, 0, W, H);
+      const pL = 38, pR = 16, pT = 16, pB = 30;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const xMin = 0, xMax = 7, yMin = 0, yMax = 14;
+      const toX = (x) => pL + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = (y) => pT + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + ph); ctx.lineTo(W - pR, pT + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (let x = 1; x <= 6; x++) ctx.fillText(`${x}y`, toX(x), pT + ph + 14);
+      ctx.textAlign = 'right';
+      for (let y = 0; y <= 12; y += 4) ctx.fillText(`${y}L`, pL - 5, toY(y) + 3);
+
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.6;
+      for (const pt of LR_DATA) {
+        const yh = lrW * pt.x + lrB;
+        ctx.beginPath();
+        ctx.moveTo(toX(pt.x), toY(pt.y));
+        ctx.lineTo(toX(pt.x), toY(Math.max(-1, Math.min(15, yh))));
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(lrB));
+      ctx.lineTo(toX(6.8), toY(lrW * 6.8 + lrB));
+      ctx.stroke();
+
+      ctx.fillStyle = primaryCol;
+      for (const pt of LR_DATA) {
+        ctx.beginPath();
+        ctx.arc(toX(pt.x), toY(pt.y), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = textCol;
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`\u0177 = ${lrW.toFixed(2)}x + ${lrB.toFixed(2)}  (Step ${lrEpoch})`, pL + 8, pT + 14);
+    }
+
+    function drawLrLossPlot() {
+      const ctx = lrLossCanvas.getContext('2d');
+      const W = lrLossCanvas.width, H = lrLossCanvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const textCol = cs.getPropertyValue('--text').trim() || '#f1f5f9';
+      const mutedCol = cs.getPropertyValue('--muted').trim() || '#94a3b8';
+      const primaryCol = cs.getPropertyValue('--primary').trim() || '#3b82f6';
+      const borderCol = cs.getPropertyValue('--border').trim() || '#334155';
+
+      ctx.clearRect(0, 0, W, H);
+      const pL = 38, pR = 16, pT = 18, pB = 30;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const wMin = -0.5, wMax = 3.8, cMin = 0, cMax = 60;
+      const toX = (w) => pL + ((w - wMin) / (wMax - wMin)) * pw;
+      const toY = (c) => pT + ph - ((Math.min(cMax, c) - cMin) / (cMax - cMin)) * ph;
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + ph); ctx.lineTo(W - pR, pT + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (let wv = 0; wv <= 3; wv += 1) ctx.fillText(`w=${wv}`, toX(wv), pT + ph + 14);
+      ctx.textAlign = 'right';
+      for (let c = 0; c <= 50; c += 25) ctx.fillText(String(c), pL - 5, toY(c) + 3);
+
+      if (lrShowMae) {
+        ctx.beginPath();
+        for (let px = 0; px <= pw; px += 3) {
+          const wv = wMin + (px / pw) * (wMax - wMin);
+          const maeScaled = calcLrStats(wv, lrB).mae * 5.0;
+          if (px === 0) ctx.moveTo(toX(wv), toY(maeScaled));
+          else ctx.lineTo(toX(wv), toY(maeScaled));
+        }
+        ctx.strokeStyle = '#ef4444';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.beginPath();
+      for (let px = 0; px <= pw; px += 2) {
+        const wv = wMin + (px / pw) * (wMax - wMin);
+        const mse = calcLrStats(wv, lrB).mse;
+        if (px === 0) ctx.moveTo(toX(wv), toY(mse));
+        else ctx.lineTo(toX(wv), toY(mse));
+      }
+      ctx.strokeStyle = primaryCol;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      const cur = calcLrStats(lrW, lrB);
+      const bx = toX(Math.max(wMin, Math.min(wMax, lrW)));
+      const by = toY(cur.mse);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = textCol;
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`MSE = ${cur.mse.toFixed(2)}`, pL + 8, pT + 14);
+      if (lrShowMae) {
+        ctx.fillStyle = '#ef4444';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Red V-curve: |y - \u0177| (sharp corner!)', pL + 8, pT + 28);
+      }
+    }
+
+    function drawNonLinearPlot() {
+      const ctx = nlCanvas.getContext('2d');
+      const W = nlCanvas.width, H = nlCanvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const textCol = cs.getPropertyValue('--text').trim() || '#f1f5f9';
+      const mutedCol = cs.getPropertyValue('--muted').trim() || '#94a3b8';
+      const primaryCol = cs.getPropertyValue('--primary').trim() || '#3b82f6';
+      const borderCol = cs.getPropertyValue('--border').trim() || '#334155';
+
+      ctx.clearRect(0, 0, W, H);
+      const pL = 36, pR = 18, pT = 18, pB = 26;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const xMin = 0.5, xMax = 5.5, yMin = -10, yMax = 140;
+      const toX = (x) => pL + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = (y) => pT + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + ph); ctx.lineTo(W - pR, pT + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = mutedCol;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      for (let x = 1; x <= 5; x++) ctx.fillText(String(x), toX(x), pT + ph + 14);
+      ctx.textAlign = 'right';
+      for (let y = 0; y <= 125; y += 25) ctx.fillText(String(y), pL - 5, toY(y) + 3);
+
+      // Real-world non-linear data: y = 5x^2 -> (1,5), (2,20), (3,45), (4,80), (5,125)
+      const pts = [
+        { x: 1, y: 5 },
+        { x: 2, y: 20 },
+        { x: 3, y: 45 },
+        { x: 4, y: 80 },
+        { x: 5, y: 125 },
+      ];
+
+      ctx.lineWidth = 2.6;
+      if (!nlUseAct) {
+        // Best-fit straight line for y = 5x^2 on x=1..5 is y_hat = 30x - 35
+        ctx.strokeStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(toX(0.8), toY(30 * 0.8 - 35));
+        ctx.lineTo(toX(5.2), toY(30 * 5.2 - 35));
+        ctx.stroke();
+
+        ctx.fillStyle = textCol;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('2 or 10 Linear Layers = Still 1 Straight Line (30x - 35)', pL + 8, pT + 14);
+        nlExplain.innerHTML =
+          '<strong>Without Activation Functions:</strong> For <span class="code-pill">x = 1, 2, 3, 4, 5</span> and <span class="code-pill">y = 5, 20, 45, 80, 125</span> (<span class="code-pill">y = 5x<sup>2</sup></span>), stacking <span class="code-pill">h = w<sub>1</sub>x + b<sub>1</sub></span> and <span class="code-pill">y = w<sub>2</sub>h + b<sub>2</sub></span> simplifies to <strong>W&middot;x + B</strong> (still linear regression!). Even the best straight line misses the true curve.';
+      } else {
+        // Exact piecewise ReLU curve hitting (1,5), (2,20), (3,45), (4,80), (5,125)
+        const relu = (v) => Math.max(0, v);
+        const fRelu = (x) =>
+          5 +
+          15 * relu(x - 1) +
+          10 * relu(x - 2) +
+          10 * relu(x - 3) +
+          10 * relu(x - 4);
+        ctx.strokeStyle = '#22c55e';
+        ctx.beginPath();
+        for (let x = 0.8; x <= 5.15; x += 0.05) {
+          const y = fRelu(x);
+          if (x === 0.8) ctx.moveTo(toX(x), toY(y));
+          else ctx.lineTo(toX(x), toY(y));
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#22c55e';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('With ReLU Activation = Bends & Fits y = 5x\u00b2!', pL + 8, pT + 14);
+        nlExplain.innerHTML =
+          '<strong>With Activation Functions (ReLU):</strong> Adding non-linear <span class="code-pill">ReLU</span> hinges lets the network bend upward at each region and fit <span class="code-pill">y = 5x<sup>2</sup></span> through every point: <span class="code-pill">(1,5), (2,20), (3,45), (4,80), (5,125)</span>!';
+      }
+
+      // Draw blue data points with labels on top
+      ctx.fillStyle = primaryCol;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      for (const p of pts) {
+        ctx.beginPath();
+        ctx.arc(toX(p.x), toY(p.y), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = textCol;
+        ctx.fillText(`(${p.x},${p.y})`, toX(p.x) + 6, toY(p.y) + 3);
+        ctx.fillStyle = primaryCol;
+      }
+    }
+
+    function drawLrTab() {
+      lrWVal.textContent = lrW.toFixed(2);
+      lrBVal.textContent = lrB.toFixed(2);
+      lrAVal.textContent = lrAlpha.toFixed(3);
+      lrMaeToggle.classList.toggle('active', lrShowMae);
+      nlOffBtn.classList.toggle('active', !nlUseAct);
+      nlOnBtn.classList.toggle('active', nlUseAct);
+
+      const st = calcLrStats(lrW, lrB);
+      const nextW = lrW - lrAlpha * st.dW;
+      const nextB = lrB - lrAlpha * st.dB;
+      lrMathStrip.innerHTML = `
+        <div><strong>MSE Cost (C):</strong> ${st.mse.toFixed(3)} &nbsp;|&nbsp; <span class="muted">MAE: ${st.mae.toFixed(3)}</span></div>
+        <div><strong>Gradients:</strong> &part;C/&part;w = ${st.dW.toFixed(2)} &nbsp;|&nbsp; &part;C/&part;b = ${st.dB.toFixed(2)}</div>
+        <div><strong>w<sub>new</sub> = w &minus; &alpha;&middot;(&part;C/&part;w):</strong> ${lrW.toFixed(2)} &minus; ${lrAlpha.toFixed(3)}&times;(${st.dW.toFixed(2)}) = <span class="green">${nextW.toFixed(2)}</span></div>
+        <div><strong>b<sub>new</sub> = b &minus; &alpha;&middot;(&part;C/&part;b):</strong> ${lrB.toFixed(2)} &minus; ${lrAlpha.toFixed(3)}&times;(${st.dB.toFixed(2)}) = <span class="green">${nextB.toFixed(2)}</span></div>
+      `;
+
+      drawLrDataPlot();
+      drawLrLossPlot();
+      drawNonLinearPlot();
+    }
+
+    lrWSlider.addEventListener('input', (e) => { lrW = parseFloat(e.target.value); drawLrTab(); });
+    lrBSlider.addEventListener('input', (e) => { lrB = parseFloat(e.target.value); drawLrTab(); });
+    lrASlider.addEventListener('input', (e) => { lrAlpha = parseFloat(e.target.value); drawLrTab(); });
+    document.getElementById('lrStepBtn').addEventListener('click', stepLrGd);
+    lrTrainBtn.addEventListener('click', () => {
+      lrTraining = !lrTraining;
+      lrTrainBtn.textContent = lrTraining ? 'Pause' : 'Auto Train';
+    });
+    document.getElementById('lrResetBtn').addEventListener('click', () => {
+      lrTraining = false;
+      lrTrainBtn.textContent = 'Auto Train';
+      lrW = Number((Math.random() * 3.5 - 0.5).toFixed(2));
+      lrB = Number((Math.random() * 6 - 1.5).toFixed(2));
+      lrEpoch = 0;
+      lrWSlider.value = lrW;
+      lrBSlider.value = lrB;
+      drawLrTab();
+    });
+    lrMaeToggle.addEventListener('click', () => { lrShowMae = !lrShowMae; drawLrTab(); });
+    nlOffBtn.addEventListener('click', () => { nlUseAct = false; drawNonLinearPlot(); nlOffBtn.classList.add('active'); nlOnBtn.classList.remove('active'); });
+    nlOnBtn.addEventListener('click', () => { nlUseAct = true; drawNonLinearPlot(); nlOnBtn.classList.add('active'); nlOffBtn.classList.remove('active'); });
 
     // ==================== ANIMATION LOOP ====================
     setInterval(() => {
@@ -1604,6 +2165,12 @@
         }
         epochSlider.value = vgEpoch;
         drawVgTab();
+      } else if (activeTab === 'lrTab' && lrTraining) {
+        stepLrGd();
+        if (calcLrStats(lrW, lrB).mse < 0.02 || lrEpoch > 250) {
+          lrTraining = false;
+          lrTrainBtn.textContent = 'Auto Train';
+        }
       }
     }, 170);
 
@@ -1618,6 +2185,7 @@
 
     drawVgTab();
     drawGaussTab();
+    drawLrTab();
   </script>
 </body>
 </html>
