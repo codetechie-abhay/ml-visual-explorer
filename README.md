@@ -1,6 +1,4 @@
-import pypandoc
-
-content = """# ML & CNN Visual Explorer
+# ML & CNN Visual Explorer
 
 An interactive learning platform that makes Machine Learning and Deep Learning concepts easier to understand through visual demonstrations and concise notes.
 
@@ -27,8 +25,3 @@ Research Associate @ BEL CRL
 ---
 
 ⭐ Explore the project: https://codetechie-abhay.github.io/ml-visual-explorer/
-"""
-
-output_path = "/mnt/data/README.md"
-pypandoc.convert_text(content, "md", format="md", outputfile=output_path, extra_args=["--standalone"])
-print(f"Created: {output_path}")
